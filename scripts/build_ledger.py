@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Compile SaiStyles/Sophos-Live-Ledger into a single static `site/data/ledger.json`.
+"""Compile SaiStyles/Sophos-Live-Ledger strictly from an immutable Git HEAD archive into `site/data/ledger.json`.
 
-Security & Integrity Invariants:
-  1. Hard gate: executes the canonical `<ledger-dir>/verify.py` (OpenSSL 3 + pinned roots)
-     first and refuses to publish unless verification exits 0.
-  2. Zero pre-gate signal leakage: ONLY reads files tracked in Git (`git ls-files`) when
-     building from a Git checkout — local untracked/gitignored pre-settlement `reveals/`
-     are NEVER read or exposed!
+Security & Integrity Invariants (Fail-Closed Root Architecture):
+  1. Fail-closed Git HEAD requirement: refuses to build unless `--ledger-dir` is a valid Git
+     repository whose `HEAD` resolves to a 40-character hexadecimal SHA.
+  2. Clean HEAD archive isolation: exports `git archive HEAD` into a fresh TemporaryDirectory
+     and runs BOTH canonical `verify.py` (OpenSSL 3 + pinned roots) AND JSON compilation strictly
+     inside that isolated `HEAD` snapshot — making it impossible to leak local untracked/staged
+     pre-settlement `reveals/` or dirty working-tree files into `ledger.json` or `verify_output`.
   3. Zero runtime GitHub REST API calls: every raw proof link points directly to an immutable
-     `raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/<HEAD_SHA>/...` URL.
+     `raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/<40-char-HEAD-SHA>/...` URL.
 """
 
 from __future__ import annotations
@@ -17,11 +18,14 @@ import argparse
 import csv
 import datetime as dt
 import hashlib
+import io
 import json
 import os
 import re
 import subprocess
 import sys
+import tarfile
+import tempfile
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -40,40 +44,44 @@ _ADDENDUM_SHA_RE = re.compile(
 )
 
 
+def _openssl_bin() -> str:
+    for cand in ("/opt/homebrew/opt/openssl@3/bin/openssl", "/usr/local/opt/openssl@3/bin/openssl"):
+        if os.path.isfile(cand) and os.access(cand, os.X_OK):
+            return cand
+    return "openssl"
+
+
 def _sha256_bytes(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
 
-def _git_head_sha(ledger_dir: Path) -> str:
+def _require_git_head_sha(ledger_dir: Path) -> str:
+    """Fail closed unless `ledger_dir` is a valid Git repository with a 40-char hex HEAD commit."""
     res = subprocess.run(
-        ["git", "-C", str(ledger_dir), "rev-parse", "HEAD"],
+        ["git", "-C", str(ledger_dir), "rev-parse", "--verify", "HEAD^{commit}"],
         capture_output=True,
         text=True,
         check=False,
     )
-    return res.stdout.strip() if res.returncode == 0 else "main"
+    sha = res.stdout.strip().lower()
+    if res.returncode != 0 or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise RuntimeError(
+            f"Refusing to build from non-git or invalid HEAD directory '{ledger_dir}': {res.stderr.strip() or sha}"
+        )
+    return sha
 
 
-def _git_tracked_files(ledger_dir: Path) -> set[str] | None:
-    """Return exact set of git-tracked relative POSIX paths, or None if not a git repo."""
-    res = subprocess.run(
-        ["git", "-C", str(ledger_dir), "ls-files"],
+def _export_head_snapshot(ledger_dir: Path, dest_dir: Path) -> None:
+    """Export immutable `HEAD` tree strictly via `git archive HEAD` (zero working-tree / index leakage)."""
+    arch = subprocess.run(
+        ["git", "-C", str(ledger_dir), "archive", "--format=tar", "HEAD"],
         capture_output=True,
-        text=True,
         check=False,
     )
-    if res.returncode != 0:
-        return None
-    return {ln.strip() for ln in res.stdout.splitlines() if ln.strip()}
-
-
-def _is_tracked(ledger_dir: Path, path: Path, tracked: set[str] | None) -> bool:
-    if not path.is_file():
-        return False
-    if tracked is None:
-        return True
-    rel = path.resolve().relative_to(ledger_dir.resolve()).as_posix()
-    return rel in tracked
+    if arch.returncode != 0 or not arch.stdout:
+        raise RuntimeError(f"git archive HEAD failed for '{ledger_dir}': {arch.stderr.decode('utf-8', errors='replace')}")
+    with tarfile.open(fileobj=io.BytesIO(arch.stdout), mode="r:") as tf:
+        tf.extractall(dest_dir, filter="data")
 
 
 def _parse_openssl_ts(raw_t: str) -> dt.datetime | None:
@@ -103,28 +111,32 @@ def _parse_openssl_ts(raw_t: str) -> dt.datetime | None:
 
 
 def _parse_tsr_metadata(tsr_path: Path) -> dict[str, object]:
-    """Extract genTime & messageImprint strictly from the CMS-signed TimeStampToken via OpenSSL."""
+    """Extract genTime & hash algorithm strictly from the CMS-signed TimeStampToken via OpenSSL."""
+    openssl = _openssl_bin()
     tok = subprocess.run(
-        ["openssl", "ts", "-reply", "-in", str(tsr_path), "-token_out"],
+        [openssl, "ts", "-reply", "-in", str(tsr_path), "-token_out"],
         capture_output=True,
         check=False,
     )
     if tok.returncode != 0 or not tok.stdout:
-        return {"ok": False, "gen_time_utc": None, "hash_alg": ""}
-    txt = subprocess.run(
-        ["openssl", "ts", "-reply", "-in", "/dev/stdin", "-token_in", "-text"],
-        input=tok.stdout,
-        capture_output=True,
-        check=False,
-    )
+        return {"ok": False, "gen_time_utc": None, "hash_alg": "", "authority": tsr_path.stem, "filename": tsr_path.name, "bytes": tsr_path.stat().st_size}
+    with tempfile.TemporaryDirectory() as td:
+        tok_f = Path(td) / "token.der"
+        tok_f.write_bytes(tok.stdout)
+        txt = subprocess.run(
+            [openssl, "ts", "-reply", "-in", str(tok_f), "-token_in", "-text"],
+            capture_output=True,
+            check=False,
+        )
     if txt.returncode != 0:
-        return {"ok": False, "gen_time_utc": None, "hash_alg": ""}
+        return {"ok": False, "gen_time_utc": None, "hash_alg": "", "authority": tsr_path.stem, "filename": tsr_path.name, "bytes": tsr_path.stat().st_size}
     out = txt.stdout.decode("utf-8", errors="replace")
     idx = out.find("TST info:")
     tst = out[idx:] if idx >= 0 else out
     m_alg = re.search(r"^\s*Hash Algorithm:\s*([^\s\n]+)", tst, flags=re.MULTILINE)
     m_time = re.search(r"^\s*Time stamp:\s*([^\n]+)", tst, flags=re.MULTILINE)
     gtime = _parse_openssl_ts(m_time.group(1)) if m_time else None
+
     fn_lo = tsr_path.name.lower()
     if "digicert" in fn_lo:
         authority = "DigiCert"
@@ -137,6 +149,7 @@ def _parse_tsr_metadata(tsr_path: Path) -> dict[str, object]:
     else:
         parts = tsr_path.name.split(".")
         authority = parts[-3] if len(parts) >= 4 else (parts[-2] if len(parts) >= 3 else tsr_path.stem)
+
     return {
         "ok": gtime is not None,
         "authority": authority,
@@ -206,13 +219,8 @@ def _parse_daily_pnl_csv(csv_path: Path) -> list[dict[str, object]]:
     return rows
 
 
-def _compile_book(
-    ledger_dir: Path,
-    iso_dir_name: str,
-    head_sha: str,
-    tracked: set[str] | None,
-) -> dict[str, object]:
-    root = ledger_dir / iso_dir_name
+def _compile_book(snapshot_dir: Path, iso_dir_name: str, head_sha: str) -> dict[str, object]:
+    root = snapshot_dir / iso_dir_name
     prereg_path = root / "prereg.json"
     prereg_bytes = prereg_path.read_bytes()
     prereg = json.loads(prereg_bytes.decode("utf-8"))
@@ -225,18 +233,14 @@ def _compile_book(
         raw_gate += ":00"
     gate_t = dt.time.fromisoformat(raw_gate)
 
-    # Prereg TSAs
     prereg_tsas: list[dict[str, object]] = []
     ptsa_dir = root / "prereg_tsa"
     if ptsa_dir.is_dir():
         for tsr in sorted(ptsa_dir.glob("prereg.*.tsr")):
-            if not _is_tracked(ledger_dir, tsr, tracked):
-                continue
             meta = _parse_tsr_metadata(tsr)
             meta["raw_url"] = _raw_url(head_sha, f"{iso_dir_name}/prereg_tsa/{tsr.name}")
             prereg_tsas.append(meta)
 
-    # Addenda
     addenda: list[dict[str, object]] = []
     add_dir = root / "addenda"
     if add_dir.is_dir():
@@ -244,15 +248,11 @@ def _compile_book(
         stems_desc = sorted((p.stem for p in md_files), key=len, reverse=True)
         tsrs_by_stem: dict[str, list[Path]] = {p.stem: [] for p in md_files}
         for tsr_f in sorted(add_dir.glob("*.tsr")):
-            if not _is_tracked(ledger_dir, tsr_f, tracked):
-                continue
             for st in stems_desc:
                 if tsr_f.name.startswith(st + "."):
                     tsrs_by_stem[st].append(tsr_f)
                     break
         for md_f in md_files:
-            if not _is_tracked(ledger_dir, md_f, tracked):
-                continue
             md_bytes = md_f.read_bytes()
             md_txt = md_bytes.decode("utf-8", errors="replace")
             title_ln = next((ln.lstrip("# ").strip() for ln in md_txt.splitlines() if ln.strip().startswith("#")), md_f.stem)
@@ -274,14 +274,13 @@ def _compile_book(
                 }
             )
 
-    # Daily commits + strictly git-tracked reveals ONLY!
     commits: list[dict[str, object]] = []
     commits_dir = root / "commits"
     if commits_dir.is_dir():
         for ddir in sorted(d for d in commits_dir.iterdir() if d.is_dir() and re.fullmatch(r"\d{4}-\d{2}-\d{2}", d.name)):
             op_day = ddir.name
             cpath = ddir / "commit.json"
-            if not _is_tracked(ledger_dir, cpath, tracked):
+            if not cpath.is_file():
                 continue
             cbytes = cpath.read_bytes()
             csha = _sha256_bytes(cbytes)
@@ -293,8 +292,6 @@ def _compile_book(
             tsas = []
             margins: list[float] = []
             for tsr in sorted(ddir.glob("commit.*.tsr")):
-                if not _is_tracked(ledger_dir, tsr, tracked):
-                    continue
                 tm = _parse_tsr_metadata(tsr)
                 tm["raw_url"] = _raw_url(head_sha, f"{iso_dir_name}/commits/{op_day}/{tsr.name}")
                 if tm.get("gen_time_utc"):
@@ -305,21 +302,20 @@ def _compile_book(
                 tsas.append(tm)
 
             ots_path = ddir / "commit.ots"
-            has_ots = _is_tracked(ledger_dir, ots_path, tracked)
+            has_ots = ots_path.is_file()
 
-            # CRITICAL SECURITY GUARD: ONLY expose reveals that are committed & tracked in Git!
             rdir = root / "reveals" / op_day
             bids_p = rdir / "bids.csv"
             salt_p = rdir / "salt.txt"
-            has_reveal = _is_tracked(ledger_dir, bids_p, tracked) and _is_tracked(ledger_dir, salt_p, tracked)
+            has_reveal = bids_p.is_file() and salt_p.is_file()
 
+            # Do NOT embed unused salt_hex in ledger.json; browser fetches raw immutable salt_raw_url live
             reveal_obj: dict[str, object] | None = None
             if has_reveal:
                 reveal_obj = {
                     "bids_raw_url": _raw_url(head_sha, f"{iso_dir_name}/reveals/{op_day}/bids.csv"),
                     "salt_raw_url": _raw_url(head_sha, f"{iso_dir_name}/reveals/{op_day}/salt.txt"),
                     "bids_bytes": bids_p.stat().st_size,
-                    "salt_hex": salt_p.read_text(encoding="utf-8").strip(),
                 }
 
             commits.append(
@@ -331,7 +327,7 @@ def _compile_book(
                     "code_git_sha": cdata.get("code_git_sha"),
                     "n_orders": cdata.get("n_orders"),
                     "is_no_trade": bool(cdata.get("is_no_trade", False)),
-                    "committed_at_utc": cdata.get("committed_at_utc"),
+                    "committed_at_utc": cdata.get("created_at_utc") or cdata.get("committed_at_utc"),
                     "gate_utc": gate_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
                     "min_pre_gate_margin_sec": round(min(margins), 1) if margins else None,
                     "commit_raw_url": _raw_url(head_sha, f"{iso_dir_name}/commits/{op_day}/commit.json"),
@@ -343,22 +339,28 @@ def _compile_book(
             )
 
     daily_pnl_path = root / "daily_pnl.csv"
-    daily_pnl = _parse_daily_pnl_csv(daily_pnl_path) if _is_tracked(ledger_dir, daily_pnl_path, tracked) else []
+    daily_pnl = _parse_daily_pnl_csv(daily_pnl_path) if daily_pnl_path.is_file() else []
+    unscored_count = sum(1 for r in daily_pnl if str(r.get("status", "")).upper() == "UNSCORED")
+    settled_count = len(daily_pnl) - unscored_count
 
     tearsheet_path = root / "tearsheet.md"
     tearsheet_summary: dict[str, object] | None = None
-    if iso_dir_name == "caiso" and _is_tracked(ledger_dir, tearsheet_path, tracked):
+    if iso_dir_name == "caiso" and tearsheet_path.is_file():
         tearsheet_summary = _parse_caiso_tearsheet(tearsheet_path.read_text(encoding="utf-8"))
 
-    # Compute window progress
     w_start = dt.date.fromisoformat(str(prereg["live_window_start"]))
     w_end = dt.date.fromisoformat(str(prereg["live_window_end"]))
     total_window_days = (w_end - w_start).days + 1
-    active_code_sha = (
-        addenda[-1]["pinned_code_shas"][-1]
-        if addenda and addenda[-1].get("pinned_code_shas")
-        else prereg.get("code_git_sha")
-    )
+
+    # Scan addenda in reverse so non-code operational addenda never revert active_code_sha to Day-0
+    active_code_sha = prereg.get("code_git_sha")
+    for add in reversed(addenda):
+        shas = add.get("pinned_code_shas") or []
+        if shas:
+            active_code_sha = shas[-1]
+            break
+
+    min_tsa_count = min((len(c["tsas"]) for c in commits), default=0)
 
     return {
         "iso": str(prereg.get("iso", iso_dir_name.upper())),
@@ -381,40 +383,49 @@ def _compile_book(
         "commits": commits,
         "committed_count": len(commits),
         "revealed_count": sum(1 for c in commits if c["revealed"]),
-        "settled_count": len(daily_pnl),
+        "settled_count": settled_count,
+        "unscored_count": unscored_count,
+        "min_tsa_count": min_tsa_count,
     }
 
 
 def build_ledger_json(ledger_dir: Path, out_path: Path, *, allow_fail: bool = False) -> dict[str, object]:
     ledger_dir = ledger_dir.resolve()
-    verify_py = ledger_dir / "verify.py"
-    if not verify_py.is_file():
-        raise FileNotFoundError(f"Canonical verifier not found: {verify_py}")
+    head_sha = _require_git_head_sha(ledger_dir)
 
-    # Hard gate: run canonical verify.py (OpenSSL 3 + pinned roots)
-    ver = subprocess.run(
-        [sys.executable, str(verify_py)],
-        cwd=str(ledger_dir),
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    verify_ok = ver.returncode == 0
-    if not verify_ok and not allow_fail:
-        raise RuntimeError(
-            f"Canonical verify.py FAILED (exit {ver.returncode}) — refusing to publish:\n{ver.stdout}\n{ver.stderr}"
+    with tempfile.TemporaryDirectory(prefix="sophos_head_archive_") as td:
+        snap = Path(td)
+        _export_head_snapshot(ledger_dir, snap)
+
+        verify_py = snap / "verify.py"
+        if not verify_py.is_file():
+            raise FileNotFoundError(f"Canonical verifier missing in HEAD snapshot: {verify_py}")
+
+        # Hard gate: run canonical verify.py strictly inside the clean HEAD archive!
+        ver = subprocess.run(
+            [sys.executable, str(verify_py)],
+            cwd=str(snap),
+            capture_output=True,
+            text=True,
+            check=False,
         )
+        verify_ok = ver.returncode == 0
+        if not verify_ok and not allow_fail:
+            raise RuntimeError(
+                f"Canonical verify.py FAILED on HEAD {head_sha[:7]} (exit {ver.returncode}) — refusing to publish:\n"
+                f"{ver.stdout}\n{ver.stderr}"
+            )
 
-    head_sha = _git_head_sha(ledger_dir)
-    tracked = _git_tracked_files(ledger_dir)
+        books = {
+            "caiso": _compile_book(snap, "caiso", head_sha),
+            "nyiso": _compile_book(snap, "nyiso", head_sha),
+        }
 
-    books = {
-        "caiso": _compile_book(ledger_dir, "caiso", head_sha, tracked),
-        "nyiso": _compile_book(ledger_dir, "nyiso", head_sha, tracked),
-    }
+    min_tsas = [b["min_tsa_count"] for b in books.values() if b["committed_count"] > 0]
+    min_tsa_global = min(min_tsas) if min_tsas else 0
 
     payload: dict[str, object] = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "meta": {
             "built_at_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "ledger_repo": REPO_SLUG,
@@ -422,6 +433,7 @@ def build_ledger_json(ledger_dir: Path, out_path: Path, *, allow_fail: bool = Fa
             "ledger_head_sha": head_sha,
             "verify_status": "PASS" if verify_ok else "FAIL",
             "verify_output": ver.stdout.strip(),
+            "min_tsa_count": min_tsa_global,
             "ci_workflow_url": CI_WORKFLOW_URL,
             "cli_verify_cmd": f"git clone {GITHUB_REPO_URL}.git && cd Sophos-Live-Ledger && python3 verify.py",
             "tsa_authorities": ["DigiCert", "Sectigo", "GitHub", "Sigstore"],
@@ -447,12 +459,12 @@ def build_ledger_json(ledger_dir: Path, out_path: Path, *, allow_fail: bool = Fa
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build static Sophos Glass-Box ledger.json")
+    parser = argparse.ArgumentParser(description="Build static Sophos Glass-Box ledger.json strictly from Git HEAD")
     parser.add_argument(
         "--ledger-dir",
         type=Path,
         default=Path(__file__).resolve().parent.parent.parent / "Sophos" / "live_ledger",
-        help="Path to read-only Sophos-Live-Ledger checkout",
+        help="Path to read-only Sophos-Live-Ledger Git repository",
     )
     parser.add_argument(
         "--out",

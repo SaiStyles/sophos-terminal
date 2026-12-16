@@ -1,8 +1,9 @@
-"""Tests for sophos-terminal static compiler (`scripts/build_ledger.py`), including zero-leakage guard."""
+"""Tests for sophos-terminal fail-closed HEAD-archive compiler (`scripts/build_ledger.py`)."""
 
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -12,7 +13,7 @@ LIVE_LEDGER = ROOT.parent / "Sophos" / "live_ledger"
 BUILD_SCRIPT = ROOT / "scripts" / "build_ledger.py"
 
 
-def test_build_ledger_gates_on_verify_and_never_leaks_untracked_reveals(tmp_path: Path) -> None:
+def test_build_ledger_head_archive_gates_on_verify_and_zero_leakage(tmp_path: Path) -> None:
     out_json = tmp_path / "ledger.json"
     res = subprocess.run(
         [sys.executable, str(BUILD_SCRIPT), "--ledger-dir", str(LIVE_LEDGER), "--out", str(out_json)],
@@ -24,29 +25,49 @@ def test_build_ledger_gates_on_verify_and_never_leaks_untracked_reveals(tmp_path
     data = json.loads(out_json.read_text(encoding="utf-8"))
     assert data["meta"]["verify_status"] == "PASS"
     assert len(data["meta"]["ledger_head_sha"]) == 40
+    assert data["meta"]["min_tsa_count"] >= 4
 
-    # Check git-tracked reveals ONLY are exposed (zero pre-gate local leakage!)
+    # Verify verify_output reflects clean HEAD archive ONLY (never local untracked reveals!)
     tracked = set(
-        subprocess.check_output(["git", "-C", str(LIVE_LEDGER), "ls-files"], text=True).splitlines()
+        subprocess.check_output(["git", "-C", str(LIVE_LEDGER), "ls-tree", "-r", "--name-only", "HEAD"], text=True).splitlines()
     )
     for book_key in ("caiso", "nyiso"):
         book = data["books"][book_key]
         assert book["committed_count"] >= 1
         assert len(book["h0"]) == 64
+        # Ensure verify_output matches HEAD revealed_count (not dirty local working-tree reveals!)
+        assert f"({book['revealed_count']} revealed)" in data["meta"]["verify_output"]
         for c in book["commits"]:
             bids_rel = f"{book_key}/reveals/{c['op_day']}/bids.csv"
             salt_rel = f"{book_key}/reveals/{c['op_day']}/salt.txt"
             expected_revealed = (bids_rel in tracked) and (salt_rel in tracked)
             assert c["revealed"] is expected_revealed, f"Leakage mismatch on {book_key}/{c['op_day']}"
+            assert c["committed_at_utc"] is not None, f"Missing created_at_utc on {book_key}/{c['op_day']}"
             if not expected_revealed:
                 assert c["reveal"] is None
             else:
-                assert c["reveal"]["bids_raw_url"].startswith("https://raw.githubusercontent.com/")
-                assert len(c["reveal"]["salt_hex"]) == 64
+                assert "salt_hex" not in c["reveal"], "Unused salt_hex must not be embedded in ledger.json"
+                assert c["reveal"]["bids_raw_url"].startswith(
+                    f"https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/{data['meta']['ledger_head_sha']}/"
+                )
             auths = {t["authority"] for t in c["tsas"]}
             assert auths >= {"DigiCert", "Sectigo", "GitHub", "Sigstore"}, f"Unexpected TSA names: {auths}"
 
-    # Verify clean parsed tearsheet fields (no raw markdown backticks/asterisks or '$-')
     for hub in data["books"]["caiso"]["tearsheet_summary"]["hubs"]:
         for k, v in hub.items():
             assert "`" not in v and "*" not in v and "$-" not in v, f"Dirty markdown in {k}: {v}"
+
+
+def test_build_ledger_fails_closed_on_non_git_directory(tmp_path: Path) -> None:
+    """Stripping .git MUST fail closed (non-zero exit) rather than leaking local untracked reveals."""
+    non_git = tmp_path / "copied_ledger"
+    shutil.copytree(LIVE_LEDGER, non_git, ignore=shutil.ignore_patterns(".git"))
+    out_json = tmp_path / "should_not_exist.json"
+    res = subprocess.run(
+        [sys.executable, str(BUILD_SCRIPT), "--ledger-dir", str(non_git), "--out", str(out_json)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res.returncode != 0
+    assert not out_json.exists()

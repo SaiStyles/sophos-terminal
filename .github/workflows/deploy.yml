@@ -9,6 +9,8 @@ on:
       - ledger-updated
   schedule:
     # Aligned ~15-30m after live NYISO/CAISO commit & settle pushes
+    # Note: GitHub auto-disables schedule after 60d of zero repo commits; wire
+    # Sophos-Live-Ledger's optional TERMINAL_DISPATCH_TOKEN secret for continuous dispatch.
     - cron: "15 10 * * *"
     - cron: "45 22 * * *"
     - cron: "30 18 * * *"
@@ -17,8 +19,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -27,35 +27,40 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout sophos-terminal
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Checkout Sophos-Live-Ledger (read-only)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: SaiStyles/Sophos-Live-Ledger
           ref: main
           path: ledger-src
 
-      - name: Gate on canonical OpenSSL verifier & compile single static ledger.json
+      - name: Gate on canonical OpenSSL verifier & compile single static ledger.json from HEAD
         run: |
           openssl version
           python3 --version
           python3 scripts/build_ledger.py --ledger-dir ledger-src --out site/data/ledger.json
 
       - name: Upload static site artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: site
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

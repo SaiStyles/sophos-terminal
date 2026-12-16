@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://raw.githubusercontent.com; img-src 'self' data:; base-uri 'none'; form-action 'none';" />
   <title>Sophos Glass-Box — Live Cryptographic Power Ledger</title>
   <meta name="description" content="Zero-trust pre-gate cryptographic audit terminal for Sophos live US wholesale power trading and physical BESS dispatch (CAISO & NYISO)." />
   <link rel="stylesheet" href="./styles.css" />
@@ -29,7 +30,7 @@
 
       <div class="meta-strip" id="meta-strip">
         <div class="meta-cell">
-          <span class="meta-label">90-DAY FORWARD WINDOW</span>
+          <span class="meta-label">91-DAY FORWARD WINDOW</span>
           <span class="meta-val mono" id="window-progress">—</span>
           <div class="progress-track"><div class="progress-fill" id="window-bar" style="width:0%"></div></div>
         </div>
@@ -117,8 +118,8 @@
 
       <div class="card table-card">
         <div class="card-head">
-          <h3>Daily Settled CAISO Ledger (<span id="caiso-settled-n">0</span> settled days · <span class="mono">UNSCORED=0</span>)</h3>
-          <span class="card-sub">Click any operating day row to verify SHA-256 chain, salted reveal &amp; 4× TSA proofs</span>
+          <h3>Daily Settled CAISO Ledger (<span id="caiso-settled-n">0</span> settled days · <span id="caiso-unscored-tag" class="mono">UNSCORED=0</span>)</h3>
+          <span class="card-sub">Click any operating day row to verify SHA-256 chain, salted reveal &amp; TSA proofs</span>
         </div>
         <div class="table-scroll">
           <table class="data-table" id="caiso-table">
