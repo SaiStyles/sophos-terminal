@@ -33,12 +33,9 @@ jobs:
       - name: Checkout sophos-terminal
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Checkout Sophos-Live-Ledger (read-only)
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          repository: SaiStyles/Sophos-Live-Ledger
-          ref: main
-          path: ledger-src
+      - name: Clone Sophos-Live-Ledger (public read-only, anonymous)
+        run: |
+          git clone --depth 1 --branch main https://github.com/SaiStyles/Sophos-Live-Ledger.git ledger-src
 
       - name: Gate on canonical OpenSSL verifier & compile single static ledger.json from HEAD
         run: |
