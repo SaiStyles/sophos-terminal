@@ -1,0 +1,1231 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "built_at_utc": "2026-12-16T14:19:31Z",
+    "ledger_repo": "SaiStyles/Sophos-Live-Ledger",
+    "ledger_repo_url": "https://github.com/SaiStyles/Sophos-Live-Ledger",
+    "ledger_head_sha": "0f21e791a1c0c5c37d230e25a3cd798f8f6cf847",
+    "verify_status": "PASS",
+    "verify_output": "=== Verifying active ledger: nyiso/ ===\nISO: NYISO | Gate: Day D-1 05:00:00 America/New_York\nGenesis H0 (prereg.json SHA-256): 29c06ae84941664104330120a0ae71f8198b34516146f4a9faf67dabd1aa91d1\nPASS: 6 committed day(s) verified (6 revealed), unbroken chain back to H0.\n=== Verifying active ledger: caiso/ ===\nISO: CAISO | Gate: Day D-1 22:45:00 America/Los_Angeles\nGenesis H0 (prereg.json SHA-256): 81e750d9c94f789f27222205aaf65cb7dda9568970cf83d77e2174741e54a7ec\nPASS: 5 committed day(s) verified (5 revealed), unbroken chain back to H0.\n\n[Note] Legacy root prereg.json (PJM, 2026-12-11) was aborted pre-Day-1 due to GridStatus free-tier API cap (0 trades executed). Run `python3 verify.py pjm` to inspect it explicitly.",
+    "ci_workflow_url": "https://github.com/SaiStyles/Sophos-Live-Ledger/actions/workflows/verify.yml",
+    "cli_verify_cmd": "git clone https://github.com/SaiStyles/Sophos-Live-Ledger.git && cd Sophos-Live-Ledger && python3 verify.py",
+    "tsa_authorities": [
+      "DigiCert",
+      "Sectigo",
+      "GitHub",
+      "Sigstore"
+    ]
+  },
+  "benchmarks": {
+    "caiso_holdout": {
+      "window": "2026-06-01 -> 2026-12-10 (193d, strict T-75m)",
+      "sp15_4h_capture_pct": 60.26,
+      "np15_4h_capture_pct": 58.44,
+      "sp15_2yr_capture_pct": 67.47,
+      "np15_2yr_capture_pct": 61.6
+    },
+    "nyiso_holdout": {
+      "note": "EXP-03 backtest (387d) confirms Nov-Dec flat/low-congestion NO_TRADE discipline; 72% of annual spread PnL concentrates in January winter & July summer congestion."
+    }
+  },
+  "books": {
+    "caiso": {
+      "iso": "CAISO",
+      "strategy": "Sophos CAISO Pure-Physics Hourly Cycle-Cap Analytical SDP (Zero-ML, Pure FMM, 100MW/400MWh)",
+      "h0": "81e750d9c94f789f27222205aaf65cb7dda9568970cf83d77e2174741e54a7ec",
+      "prereg_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/prereg.json",
+      "live_window_start": "2026-12-12",
+      "live_window_end": "2027-03-12",
+      "total_window_days": 91,
+      "gate_closure_local": "22:45:00",
+      "market_tz": "America/Los_Angeles",
+      "corridors": [
+        "TH_SP15_GEN-APND",
+        "TH_NP15_GEN-APND"
+      ],
+      "risk_limits": {
+        "dam_lookback_days": 14,
+        "degradation_cost_per_mwh": 15.0,
+        "dt_hours": 0.25,
+        "energy_mwh": 400.0,
+        "eta_split": "sqrt(rte)",
+        "horizon_extra_hours": 12,
+        "initial_soc": 0.5,
+        "lock_time_soc_rule": "interval_end_utc <= hour_start_utc - 75m; daily_discharged reset when lock_day != op_day",
+        "max_curve_points": 10,
+        "max_daily_cycles": 1.5,
+        "n_soc_bins": 80,
+        "oasis_dam_version": 1,
+        "oasis_fmm_version": 3,
+        "power_mw": 100.0,
+        "price_cap": 2000.0,
+        "price_floor": -150.0,
+        "rte": 0.86,
+        "rtm_gate_lead_minutes": 75,
+        "settlement_mode": "pure_fmm_physical_only",
+        "soc_max": 0.95,
+        "soc_min": 0.05,
+        "wear_convention": "discharge_only"
+      },
+      "day0_code_sha": "cf55aecdbdcf6a94a3389ceee9d31555f014a929",
+      "active_code_sha": "f43098aaead77d7a9cd3f49c6e8d65035804065e",
+      "prereg_tsas": [
+        {
+          "ok": true,
+          "authority": "DigiCert",
+          "filename": "prereg.timestamp.digicert.com.tsr",
+          "bytes": 6007,
+          "gen_time_utc": "2026-12-11T12:28:40Z",
+          "hash_alg": "sha256",
+          "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/prereg_tsa/prereg.timestamp.digicert.com.tsr"
+        },
+        {
+          "ok": true,
+          "authority": "GitHub",
+          "filename": "prereg.timestamp.githubapp.com.tsr",
+          "bytes": 1281,
+          "gen_time_utc": "2026-12-11T12:28:40Z",
+          "hash_alg": "sha256",
+          "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/prereg_tsa/prereg.timestamp.githubapp.com.tsr"
+        },
+        {
+          "ok": true,
+          "authority": "Sectigo",
+          "filename": "prereg.timestamp.sectigo.com.tsr",
+          "bytes": 6637,
+          "gen_time_utc": "2026-12-11T12:28:45Z",
+          "hash_alg": "sha256",
+          "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/prereg_tsa/prereg.timestamp.sectigo.com.tsr"
+        },
+        {
+          "ok": true,
+          "authority": "Sigstore",
+          "filename": "prereg.timestamp.sigstore.dev.tsr",
+          "bytes": 1263,
+          "gen_time_utc": "2026-12-11T12:28:40Z",
+          "hash_alg": "sha256",
+          "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/prereg_tsa/prereg.timestamp.sigstore.dev.tsr"
+        }
+      ],
+      "addenda": [
+        {
+          "filename": "001-ops-and-verifier-hardening.md",
+          "title": "Addendum 001 \u2014 OASIS Error-Retry, Cross-Day Policy Guard, Settlement Provenance & Verifier Hardening",
+          "sha256": "883f6ef471ae9b3225c9304bf6e990b395650e8ed10b86682b989d6e3cea6ee7",
+          "h0_bound": true,
+          "pinned_code_shas": [
+            "df9844c698a68c4f15f394503919ccec608d25a8"
+          ],
+          "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/addenda/001-ops-and-verifier-hardening.md",
+          "tsas": [
+            {
+              "ok": true,
+              "authority": "DigiCert",
+              "filename": "001-ops-and-verifier-hardening.timestamp.digicert.com.tsr",
+              "bytes": 6008,
+              "gen_time_utc": "2026-12-13T05:46:26Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/addenda/001-ops-and-verifier-hardening.timestamp.digicert.com.tsr"
+            },
+            {
+              "ok": true,
+              "authority": "GitHub",
+              "filename": "001-ops-and-verifier-hardening.timestamp.githubapp.com.tsr",
+              "bytes": 1281,
+              "gen_time_utc": "2026-12-13T05:46:30Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/addenda/001-ops-and-verifier-hardening.timestamp.githubapp.com.tsr"
+            },
+            {
+              "ok": true,
+              "authority": "Sectigo",
+              "filename": "001-ops-and-verifier-hardening.timestamp.sectigo.com.tsr",
+              "bytes": 6636,
+              "gen_time_utc": "2026-12-13T05:46:33Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/addenda/001-ops-and-verifier-hardening.timestamp.sectigo.com.tsr"
+            },
+            {
+              "ok": true,
+              "authority": "Sigstore",
+              "filename": "001-ops-and-verifier-hardening.timestamp.sigstore.dev.tsr",
+              "bytes": 1262,
+              "gen_time_utc": "2026-12-13T05:46:26Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/addenda/001-ops-and-verifier-hardening.timestamp.sigstore.dev.tsr"
+            }
+          ]
+        },
+        {
+          "filename": "002-final-audit-polish.md",
+          "title": "Addendum 002 \u2014 CMS-Only RFC 3161 Verification, Asymmetric MTM & OASIS/Settle Hardening",
+          "sha256": "5767e6a91b7d495603b464bbf6f56282ecfa84d9b27841a8c665f579036a5b86",
+          "h0_bound": true,
+          "pinned_code_shas": [
+            "f43098aaead77d7a9cd3f49c6e8d65035804065e"
+          ],
+          "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/addenda/002-final-audit-polish.md",
+          "tsas": [
+            {
+              "ok": true,
+              "authority": "DigiCert",
+              "filename": "002-final-audit-polish.timestamp.digicert.com.tsr",
+              "bytes": 6006,
+              "gen_time_utc": "2026-12-13T07:16:12Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/addenda/002-final-audit-polish.timestamp.digicert.com.tsr"
+            },
+            {
+              "ok": true,
+              "authority": "GitHub",
+              "filename": "002-final-audit-polish.timestamp.githubapp.com.tsr",
+              "bytes": 1279,
+              "gen_time_utc": "2026-12-13T07:16:12Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/addenda/002-final-audit-polish.timestamp.githubapp.com.tsr"
+            },
+            {
+              "ok": true,
+              "authority": "Sectigo",
+              "filename": "002-final-audit-polish.timestamp.sectigo.com.tsr",
+              "bytes": 6635,
+              "gen_time_utc": "2026-12-13T07:16:16Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/addenda/002-final-audit-polish.timestamp.sectigo.com.tsr"
+            },
+            {
+              "ok": true,
+              "authority": "Sigstore",
+              "filename": "002-final-audit-polish.timestamp.sigstore.dev.tsr",
+              "bytes": 1261,
+              "gen_time_utc": "2026-12-13T07:16:12Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/addenda/002-final-audit-polish.timestamp.sigstore.dev.tsr"
+            }
+          ]
+        }
+      ],
+      "tearsheet_summary": {
+        "settled_days": 3,
+        "settled_start": "2026-12-12",
+        "settled_end": "2026-12-14",
+        "settle_code_sha": "f43098aaead77d7a9cd3f49c6e8d65035804065e",
+        "hubs": [
+          {
+            "hub": "TH_NP15_GEN-APND",
+            "gross_pnl": "$4,826",
+            "kw_mo": "$0.490",
+            "mtm_adj_capture": "-3.21% (74.37%)",
+            "after_gmc": "$0.421 (-13.69% MTM)",
+            "window_oracle_kw_mo": "$0.658",
+            "avg_cyc_d": "0.566",
+            "end_soc": "24.8%",
+            "inv_mtm": "-$5,035"
+          },
+          {
+            "hub": "TH_SP15_GEN-APND",
+            "gross_pnl": "$28,484",
+            "kw_mo": "$2.890",
+            "mtm_adj_capture": "64.11% (69.35%)",
+            "after_gmc": "$2.777 (61.41% MTM)",
+            "window_oracle_kw_mo": "$4.167",
+            "avg_cyc_d": "0.878",
+            "end_soc": "36.0%",
+            "inv_mtm": "-$2,151"
+          }
+        ]
+      },
+      "daily_pnl": [
+        {
+          "op_day": "2026-12-12",
+          "status": "ACTIVE",
+          "is_no_trade": false,
+          "fmm_sha256": "6654a16070a05d440c8de137ad080f9d6d075442e4528b89acd4312b555a64e8",
+          "np15_net_pnl_$": -5399.61,
+          "np15_after_gmc_$": -5600.87,
+          "np15_day_oracle_$": 270.87,
+          "np15_cyc": 0.275,
+          "np15_end_soc": 0.883,
+          "sp15_net_pnl_$": 5549.23,
+          "sp15_after_gmc_$": 5230.96,
+          "sp15_day_oracle_$": 9951.18,
+          "sp15_cyc": 0.621,
+          "sp15_end_soc": 0.731,
+          "total_net_pnl_$": 149.62,
+          "total_after_gmc_$": -369.91,
+          "cum_net_pnl_$": 149.62,
+          "cum_after_gmc_$": -369.91,
+          "cum_vs_day_oracle_pct": 1.46
+        },
+        {
+          "op_day": "2026-12-13",
+          "status": "ACTIVE",
+          "is_no_trade": false,
+          "fmm_sha256": "bfc1a1f974bc1d8f002aae77dea21984ea746c7fff30109cc092fd5d01aa50a8",
+          "np15_net_pnl_$": 12998.33,
+          "np15_after_gmc_$": 12843.9,
+          "np15_day_oracle_$": 1314.58,
+          "np15_cyc": 0.772,
+          "np15_end_soc": 0.05,
+          "sp15_net_pnl_$": 20709.95,
+          "sp15_after_gmc_$": 20222.71,
+          "sp15_day_oracle_$": 17305.09,
+          "sp15_cyc": 1.466,
+          "sp15_end_soc": 0.05,
+          "total_net_pnl_$": 33708.28,
+          "total_after_gmc_$": 33066.61,
+          "cum_net_pnl_$": 33857.9,
+          "cum_after_gmc_$": 32696.7,
+          "cum_vs_day_oracle_pct": 117.39
+        },
+        {
+          "op_day": "2026-12-14",
+          "status": "ACTIVE",
+          "is_no_trade": false,
+          "fmm_sha256": "52dd328dc3135829d71f6116060b669e1f123e2f76fc0e94b1b594b512628899",
+          "np15_net_pnl_$": -2772.34,
+          "np15_after_gmc_$": -3096.63,
+          "np15_day_oracle_$": 2780.46,
+          "np15_cyc": 0.651,
+          "np15_end_soc": 0.248,
+          "sp15_net_pnl_$": 2224.8,
+          "sp15_after_gmc_$": 1921.26,
+          "sp15_day_oracle_$": 9661.3,
+          "sp15_cyc": 0.547,
+          "sp15_end_soc": 0.36,
+          "total_net_pnl_$": -547.55,
+          "total_after_gmc_$": -1175.37,
+          "cum_net_pnl_$": 33310.35,
+          "cum_after_gmc_$": 31521.33,
+          "cum_vs_day_oracle_pct": 80.69
+        }
+      ],
+      "commits": [
+        {
+          "op_day": "2026-12-12",
+          "commit_sha256": "1696cb6684a368e53340d10fafd6a284d0e896d03f45398bc482f4f7a3c9b2b7",
+          "prev_hash": "81e750d9c94f789f27222205aaf65cb7dda9568970cf83d77e2174741e54a7ec",
+          "leaf_hash": "4b628f66a296af20b90ad93dcf905d2b9b15f74425287dccbf53666c7e5fddf9",
+          "code_git_sha": "cf55aecdbdcf6a94a3389ceee9d31555f014a929",
+          "n_orders": 48,
+          "is_no_trade": false,
+          "committed_at_utc": null,
+          "gate_utc": "2026-12-12T06:45:00Z",
+          "min_pre_gate_margin_sec": 30575.0,
+          "commit_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-12/commit.json",
+          "ots_raw_url": null,
+          "tsas": [
+            {
+              "ok": true,
+              "authority": "DigiCert",
+              "filename": "commit.timestamp.digicert.com.tsr",
+              "bytes": 6006,
+              "gen_time_utc": "2026-12-11T22:15:25Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-12/commit.timestamp.digicert.com.tsr",
+              "pre_gate_margin_sec": 30575.0
+            },
+            {
+              "ok": true,
+              "authority": "GitHub",
+              "filename": "commit.timestamp.githubapp.com.tsr",
+              "bytes": 1279,
+              "gen_time_utc": "2026-12-11T22:15:25Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-12/commit.timestamp.githubapp.com.tsr",
+              "pre_gate_margin_sec": 30575.0
+            },
+            {
+              "ok": true,
+              "authority": "Sectigo",
+              "filename": "commit.timestamp.sectigo.com.tsr",
+              "bytes": 6635,
+              "gen_time_utc": "2026-12-11T22:15:25Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-12/commit.timestamp.sectigo.com.tsr",
+              "pre_gate_margin_sec": 30575.0
+            },
+            {
+              "ok": true,
+              "authority": "Sigstore",
+              "filename": "commit.timestamp.sigstore.dev.tsr",
+              "bytes": 1263,
+              "gen_time_utc": "2026-12-11T22:15:25Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-12/commit.timestamp.sigstore.dev.tsr",
+              "pre_gate_margin_sec": 30575.0
+            }
+          ],
+          "revealed": true,
+          "reveal": {
+            "bids_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/reveals/2026-12-12/bids.csv",
+            "salt_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/reveals/2026-12-12/salt.txt",
+            "bids_bytes": 41625,
+            "salt_hex": "973f8c8fb55f98589c0cf0fc99cce71f1f22c93bbd7eb3e3b758d8e7c59646a8"
+          }
+        },
+        {
+          "op_day": "2026-12-13",
+          "commit_sha256": "b8f3c5af56110fb01843884f2656c8a2d989fde1f7502fda34546f94a50c3202",
+          "prev_hash": "1696cb6684a368e53340d10fafd6a284d0e896d03f45398bc482f4f7a3c9b2b7",
+          "leaf_hash": "62c85f9eeae438eeef24e412c9d2ecbf72124c0c201ba727970e845ab7440461",
+          "code_git_sha": "cf55aecdbdcf6a94a3389ceee9d31555f014a929",
+          "n_orders": 48,
+          "is_no_trade": false,
+          "committed_at_utc": null,
+          "gate_utc": "2026-12-13T06:45:00Z",
+          "min_pre_gate_margin_sec": 30572.0,
+          "commit_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-13/commit.json",
+          "ots_raw_url": null,
+          "tsas": [
+            {
+              "ok": true,
+              "authority": "DigiCert",
+              "filename": "commit.timestamp.digicert.com.tsr",
+              "bytes": 6008,
+              "gen_time_utc": "2026-12-12T22:15:23Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-13/commit.timestamp.digicert.com.tsr",
+              "pre_gate_margin_sec": 30577.0
+            },
+            {
+              "ok": true,
+              "authority": "GitHub",
+              "filename": "commit.timestamp.githubapp.com.tsr",
+              "bytes": 1282,
+              "gen_time_utc": "2026-12-12T22:15:24Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-13/commit.timestamp.githubapp.com.tsr",
+              "pre_gate_margin_sec": 30576.0
+            },
+            {
+              "ok": true,
+              "authority": "Sectigo",
+              "filename": "commit.timestamp.sectigo.com.tsr",
+              "bytes": 6637,
+              "gen_time_utc": "2026-12-12T22:15:28Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-13/commit.timestamp.sectigo.com.tsr",
+              "pre_gate_margin_sec": 30572.0
+            },
+            {
+              "ok": true,
+              "authority": "Sigstore",
+              "filename": "commit.timestamp.sigstore.dev.tsr",
+              "bytes": 1262,
+              "gen_time_utc": "2026-12-12T22:15:23Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-13/commit.timestamp.sigstore.dev.tsr",
+              "pre_gate_margin_sec": 30577.0
+            }
+          ],
+          "revealed": true,
+          "reveal": {
+            "bids_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/reveals/2026-12-13/bids.csv",
+            "salt_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/reveals/2026-12-13/salt.txt",
+            "bids_bytes": 41664,
+            "salt_hex": "a3fdc3b20b844aac3dd11007133192c3e0c395012810c5b316ed9856c37ad0eb"
+          }
+        },
+        {
+          "op_day": "2026-12-14",
+          "commit_sha256": "a6b4a7373f4b85e52b37fc2a2dcc3b070a3b020d8f1de88b96d5c3a0a33133de",
+          "prev_hash": "b8f3c5af56110fb01843884f2656c8a2d989fde1f7502fda34546f94a50c3202",
+          "leaf_hash": "4eabcd6b2afe21178712e236d1beffc32cfa72dd06ad70d49a1ed0ed42d526bb",
+          "code_git_sha": "f43098aaead77d7a9cd3f49c6e8d65035804065e",
+          "n_orders": 48,
+          "is_no_trade": false,
+          "committed_at_utc": null,
+          "gate_utc": "2026-12-14T06:45:00Z",
+          "min_pre_gate_margin_sec": 30585.0,
+          "commit_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-14/commit.json",
+          "ots_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-14/commit.ots",
+          "tsas": [
+            {
+              "ok": true,
+              "authority": "DigiCert",
+              "filename": "commit.timestamp.digicert.com.tsr",
+              "bytes": 6008,
+              "gen_time_utc": "2026-12-13T22:15:10Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-14/commit.timestamp.digicert.com.tsr",
+              "pre_gate_margin_sec": 30590.0
+            },
+            {
+              "ok": true,
+              "authority": "GitHub",
+              "filename": "commit.timestamp.githubapp.com.tsr",
+              "bytes": 1282,
+              "gen_time_utc": "2026-12-13T22:15:10Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-14/commit.timestamp.githubapp.com.tsr",
+              "pre_gate_margin_sec": 30590.0
+            },
+            {
+              "ok": true,
+              "authority": "Sectigo",
+              "filename": "commit.timestamp.sectigo.com.tsr",
+              "bytes": 6637,
+              "gen_time_utc": "2026-12-13T22:15:15Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-14/commit.timestamp.sectigo.com.tsr",
+              "pre_gate_margin_sec": 30585.0
+            },
+            {
+              "ok": true,
+              "authority": "Sigstore",
+              "filename": "commit.timestamp.sigstore.dev.tsr",
+              "bytes": 1264,
+              "gen_time_utc": "2026-12-13T22:15:10Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-14/commit.timestamp.sigstore.dev.tsr",
+              "pre_gate_margin_sec": 30590.0
+            }
+          ],
+          "revealed": true,
+          "reveal": {
+            "bids_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/reveals/2026-12-14/bids.csv",
+            "salt_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/reveals/2026-12-14/salt.txt",
+            "bids_bytes": 42171,
+            "salt_hex": "4686f129b531eed4dbb3249fa957be34d0fa95ddd6832c131fe7a5379cb3f9c7"
+          }
+        },
+        {
+          "op_day": "2026-12-15",
+          "commit_sha256": "7fdfcdf7b25f552331b6c8e72518efa93f8dc013c4487564555f93a6f1124627",
+          "prev_hash": "a6b4a7373f4b85e52b37fc2a2dcc3b070a3b020d8f1de88b96d5c3a0a33133de",
+          "leaf_hash": "17e7f0f57c387931acc551334653095cf9a4d5fb18b4c9bbb23192bcc5dd9f5d",
+          "code_git_sha": "f43098aaead77d7a9cd3f49c6e8d65035804065e",
+          "n_orders": 48,
+          "is_no_trade": false,
+          "committed_at_utc": null,
+          "gate_utc": "2026-12-15T06:45:00Z",
+          "min_pre_gate_margin_sec": 30585.0,
+          "commit_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-15/commit.json",
+          "ots_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-15/commit.ots",
+          "tsas": [
+            {
+              "ok": true,
+              "authority": "DigiCert",
+              "filename": "commit.timestamp.digicert.com.tsr",
+              "bytes": 6007,
+              "gen_time_utc": "2026-12-14T22:15:09Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-15/commit.timestamp.digicert.com.tsr",
+              "pre_gate_margin_sec": 30591.0
+            },
+            {
+              "ok": true,
+              "authority": "GitHub",
+              "filename": "commit.timestamp.githubapp.com.tsr",
+              "bytes": 1281,
+              "gen_time_utc": "2026-12-14T22:15:09Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-15/commit.timestamp.githubapp.com.tsr",
+              "pre_gate_margin_sec": 30591.0
+            },
+            {
+              "ok": true,
+              "authority": "Sectigo",
+              "filename": "commit.timestamp.sectigo.com.tsr",
+              "bytes": 6637,
+              "gen_time_utc": "2026-12-14T22:15:15Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-15/commit.timestamp.sectigo.com.tsr",
+              "pre_gate_margin_sec": 30585.0
+            },
+            {
+              "ok": true,
+              "authority": "Sigstore",
+              "filename": "commit.timestamp.sigstore.dev.tsr",
+              "bytes": 1262,
+              "gen_time_utc": "2026-12-14T22:15:09Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-15/commit.timestamp.sigstore.dev.tsr",
+              "pre_gate_margin_sec": 30591.0
+            }
+          ],
+          "revealed": false,
+          "reveal": null
+        },
+        {
+          "op_day": "2026-12-16",
+          "commit_sha256": "b036273019f963d39faea6e4451498ec6418745e83a0badb42e9dcb8b793590f",
+          "prev_hash": "7fdfcdf7b25f552331b6c8e72518efa93f8dc013c4487564555f93a6f1124627",
+          "leaf_hash": "66d58e4f0b021b41e0c875741a217efa5540af200a2909b98c4c858ea34679f1",
+          "code_git_sha": "f43098aaead77d7a9cd3f49c6e8d65035804065e",
+          "n_orders": 48,
+          "is_no_trade": false,
+          "committed_at_utc": null,
+          "gate_utc": "2026-12-16T06:45:00Z",
+          "min_pre_gate_margin_sec": 30589.0,
+          "commit_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-16/commit.json",
+          "ots_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-16/commit.ots",
+          "tsas": [
+            {
+              "ok": true,
+              "authority": "DigiCert",
+              "filename": "commit.timestamp.digicert.com.tsr",
+              "bytes": 6007,
+              "gen_time_utc": "2026-12-15T22:15:11Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-16/commit.timestamp.digicert.com.tsr",
+              "pre_gate_margin_sec": 30589.0
+            },
+            {
+              "ok": true,
+              "authority": "GitHub",
+              "filename": "commit.timestamp.githubapp.com.tsr",
+              "bytes": 1280,
+              "gen_time_utc": "2026-12-15T22:15:11Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-16/commit.timestamp.githubapp.com.tsr",
+              "pre_gate_margin_sec": 30589.0
+            },
+            {
+              "ok": true,
+              "authority": "Sectigo",
+              "filename": "commit.timestamp.sectigo.com.tsr",
+              "bytes": 6635,
+              "gen_time_utc": "2026-12-15T22:15:11Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-16/commit.timestamp.sectigo.com.tsr",
+              "pre_gate_margin_sec": 30589.0
+            },
+            {
+              "ok": true,
+              "authority": "Sigstore",
+              "filename": "commit.timestamp.sigstore.dev.tsr",
+              "bytes": 1263,
+              "gen_time_utc": "2026-12-15T22:15:11Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/caiso/commits/2026-12-16/commit.timestamp.sigstore.dev.tsr",
+              "pre_gate_margin_sec": 30589.0
+            }
+          ],
+          "revealed": false,
+          "reveal": null
+        }
+      ],
+      "committed_count": 5,
+      "revealed_count": 3,
+      "settled_count": 3
+    },
+    "nyiso": {
+      "iso": "NYISO",
+      "strategy": "Sophos v4 NYISO Hedged Virtual Spreads + Empirical Shift-Factors (60d Half-Life)",
+      "h0": "29c06ae84941664104330120a0ae71f8198b34516146f4a9faf67dabd1aa91d1",
+      "prereg_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/prereg.json",
+      "live_window_start": "2026-12-12",
+      "live_window_end": "2027-03-12",
+      "total_window_days": 91,
+      "gate_closure_local": "05:00:00",
+      "market_tz": "America/New_York",
+      "corridors": [
+        "WEST->LONGIL",
+        "WEST->N.Y.C.",
+        "WEST->CENTRL",
+        "WEST->GENESE",
+        "WEST->CAPITL",
+        "NORTH->LONGIL",
+        "MHK VL->LONGIL",
+        "N.Y.C.->LONGIL"
+      ],
+      "risk_limits": {
+        "decay_half_life_days": 60.0,
+        "max_mw_per_path": 25.0,
+        "max_net_mw_per_zone_per_hour": 40.0,
+        "min_edge_buffer_dollars": 0.75,
+        "min_prob_up": 0.52,
+        "target_daily_vol_dollars": 5000.0
+      },
+      "day0_code_sha": "c5c95d5afa0b096bf51a5fbd1b97b61e581b148f",
+      "active_code_sha": "f6eddbd06cef9387b5ef1b088978339ca3dd547a",
+      "prereg_tsas": [
+        {
+          "ok": true,
+          "authority": "DigiCert",
+          "filename": "prereg.timestamp.digicert.com.tsr",
+          "bytes": 6008,
+          "gen_time_utc": "2026-12-10T16:12:58Z",
+          "hash_alg": "sha256",
+          "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/prereg_tsa/prereg.timestamp.digicert.com.tsr"
+        },
+        {
+          "ok": true,
+          "authority": "GitHub",
+          "filename": "prereg.timestamp.githubapp.com.tsr",
+          "bytes": 1280,
+          "gen_time_utc": "2026-12-10T16:12:57Z",
+          "hash_alg": "sha256",
+          "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/prereg_tsa/prereg.timestamp.githubapp.com.tsr"
+        },
+        {
+          "ok": true,
+          "authority": "Sectigo",
+          "filename": "prereg.timestamp.sectigo.com.tsr",
+          "bytes": 6636,
+          "gen_time_utc": "2026-12-10T16:12:59Z",
+          "hash_alg": "sha256",
+          "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/prereg_tsa/prereg.timestamp.sectigo.com.tsr"
+        },
+        {
+          "ok": true,
+          "authority": "Sigstore",
+          "filename": "prereg.timestamp.sigstore.dev.tsr",
+          "bytes": 1262,
+          "gen_time_utc": "2026-12-10T16:12:56Z",
+          "hash_alg": "sha256",
+          "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/prereg_tsa/prereg.timestamp.sigstore.dev.tsr"
+        }
+      ],
+      "addenda": [
+        {
+          "filename": "001-preflight-code-pin.md",
+          "title": "Addendum 001 \u2014 Pre-Day-1 Code Pin, Schema Clarification & Audit Hardening",
+          "sha256": "b30cbbd7af1c02c84635323c81a6ae096b728e895bd6804ff430efef9fe719e7",
+          "h0_bound": true,
+          "pinned_code_shas": [
+            "278e8cc4713f3f4300dd92448036712aa4ceee76"
+          ],
+          "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/addenda/001-preflight-code-pin.md",
+          "tsas": [
+            {
+              "ok": true,
+              "authority": "DigiCert",
+              "filename": "001-preflight-code-pin.timestamp.digicert.com.tsr",
+              "bytes": 6006,
+              "gen_time_utc": "2026-12-11T06:55:48Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/addenda/001-preflight-code-pin.timestamp.digicert.com.tsr"
+            },
+            {
+              "ok": true,
+              "authority": "GitHub",
+              "filename": "001-preflight-code-pin.timestamp.githubapp.com.tsr",
+              "bytes": 1281,
+              "gen_time_utc": "2026-12-11T06:55:49Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/addenda/001-preflight-code-pin.timestamp.githubapp.com.tsr"
+            },
+            {
+              "ok": true,
+              "authority": "Sectigo",
+              "filename": "001-preflight-code-pin.timestamp.sectigo.com.tsr",
+              "bytes": 6635,
+              "gen_time_utc": "2026-12-11T06:55:54Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/addenda/001-preflight-code-pin.timestamp.sectigo.com.tsr"
+            },
+            {
+              "ok": true,
+              "authority": "Sigstore",
+              "filename": "001-preflight-code-pin.timestamp.sigstore.dev.tsr",
+              "bytes": 1260,
+              "gen_time_utc": "2026-12-11T06:55:48Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/addenda/001-preflight-code-pin.timestamp.sigstore.dev.tsr"
+            }
+          ]
+        },
+        {
+          "filename": "002-ops-and-verifier-hardening.md",
+          "title": "Addendum 002 \u2014 Operational Plumbing, Cache Integrity & Cryptographic Verifier Hardening",
+          "sha256": "1a2a2e25de3aac811d55e0137a5275b082548857256151b506e4c968cbc95926",
+          "h0_bound": true,
+          "pinned_code_shas": [
+            "87e011c7924fb3f315399c9db943ae73986398c0"
+          ],
+          "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/addenda/002-ops-and-verifier-hardening.md",
+          "tsas": [
+            {
+              "ok": true,
+              "authority": "DigiCert",
+              "filename": "002-ops-and-verifier-hardening.timestamp.digicert.com.tsr",
+              "bytes": 6006,
+              "gen_time_utc": "2026-12-13T06:10:31Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/addenda/002-ops-and-verifier-hardening.timestamp.digicert.com.tsr"
+            },
+            {
+              "ok": true,
+              "authority": "GitHub",
+              "filename": "002-ops-and-verifier-hardening.timestamp.githubapp.com.tsr",
+              "bytes": 1280,
+              "gen_time_utc": "2026-12-13T06:10:31Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/addenda/002-ops-and-verifier-hardening.timestamp.githubapp.com.tsr"
+            },
+            {
+              "ok": true,
+              "authority": "Sectigo",
+              "filename": "002-ops-and-verifier-hardening.timestamp.sectigo.com.tsr",
+              "bytes": 6635,
+              "gen_time_utc": "2026-12-13T06:10:36Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/addenda/002-ops-and-verifier-hardening.timestamp.sectigo.com.tsr"
+            },
+            {
+              "ok": true,
+              "authority": "Sigstore",
+              "filename": "002-ops-and-verifier-hardening.timestamp.sigstore.dev.tsr",
+              "bytes": 1260,
+              "gen_time_utc": "2026-12-13T06:10:31Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/addenda/002-ops-and-verifier-hardening.timestamp.sigstore.dev.tsr"
+            }
+          ]
+        },
+        {
+          "filename": "003-final-audit-polish.md",
+          "title": "Addendum 003 \u2014 CMS-Only RFC 3161 Verification & Pre-Settlement Ops Hardening",
+          "sha256": "ab3fa61875efe64af2c862150eb21c5cd81c02a330461ff7b542a4cd5effbac3",
+          "h0_bound": true,
+          "pinned_code_shas": [
+            "f6eddbd06cef9387b5ef1b088978339ca3dd547a"
+          ],
+          "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/addenda/003-final-audit-polish.md",
+          "tsas": [
+            {
+              "ok": true,
+              "authority": "DigiCert",
+              "filename": "003-final-audit-polish.timestamp.digicert.com.tsr",
+              "bytes": 6006,
+              "gen_time_utc": "2026-12-13T07:11:06Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/addenda/003-final-audit-polish.timestamp.digicert.com.tsr"
+            },
+            {
+              "ok": true,
+              "authority": "GitHub",
+              "filename": "003-final-audit-polish.timestamp.githubapp.com.tsr",
+              "bytes": 1280,
+              "gen_time_utc": "2026-12-13T07:11:06Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/addenda/003-final-audit-polish.timestamp.githubapp.com.tsr"
+            },
+            {
+              "ok": true,
+              "authority": "Sectigo",
+              "filename": "003-final-audit-polish.timestamp.sectigo.com.tsr",
+              "bytes": 6635,
+              "gen_time_utc": "2026-12-13T07:11:11Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/addenda/003-final-audit-polish.timestamp.sectigo.com.tsr"
+            },
+            {
+              "ok": true,
+              "authority": "Sigstore",
+              "filename": "003-final-audit-polish.timestamp.sigstore.dev.tsr",
+              "bytes": 1262,
+              "gen_time_utc": "2026-12-13T07:11:06Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/addenda/003-final-audit-polish.timestamp.sigstore.dev.tsr"
+            }
+          ]
+        }
+      ],
+      "tearsheet_summary": null,
+      "daily_pnl": [
+        {
+          "op_day": "2026-12-12",
+          "cleared_mw": 0.0,
+          "gross_pnl": 0.0,
+          "cong_pnl": 0.0,
+          "loss_pnl": 0.0,
+          "friction_cost": 0.0,
+          "net_pnl": 0.0,
+          "price_sha256": "2c5de7e8bf8766ccffbcb4126fb171477f71f6c9c8904ac8676de08a3cc0102c"
+        },
+        {
+          "op_day": "2026-12-13",
+          "cleared_mw": 0.0,
+          "gross_pnl": 0.0,
+          "cong_pnl": 0.0,
+          "loss_pnl": 0.0,
+          "friction_cost": 0.0,
+          "net_pnl": 0.0,
+          "price_sha256": "2004a30a5c187af192bb4a52302e295a76ddb5e8e248f6fadbb6bb0014a99161"
+        },
+        {
+          "op_day": "2026-12-14",
+          "cleared_mw": 0.0,
+          "gross_pnl": 0.0,
+          "cong_pnl": 0.0,
+          "loss_pnl": 0.0,
+          "friction_cost": 0.0,
+          "net_pnl": 0.0,
+          "price_sha256": "3c2cfdeb0d8be942d56c35c41f0c65a5bb39bf8e1242390966b4e78f27e29376"
+        }
+      ],
+      "commits": [
+        {
+          "op_day": "2026-12-12",
+          "commit_sha256": "7e69b79a00808b57b134e421a26da9ac466966bd25abb0f701a5e1f34bf2489a",
+          "prev_hash": "29c06ae84941664104330120a0ae71f8198b34516146f4a9faf67dabd1aa91d1",
+          "leaf_hash": "5d8bf428959a4b154d1a0f2803b721b51061186c80a861b200605dcff74f3bd7",
+          "code_git_sha": "278e8cc4713f3f4300dd92448036712aa4ceee76",
+          "n_orders": 0,
+          "is_no_trade": true,
+          "committed_at_utc": null,
+          "gate_utc": "2026-12-11T10:00:00Z",
+          "min_pre_gate_margin_sec": 836.0,
+          "commit_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-12/commit.json",
+          "ots_raw_url": null,
+          "tsas": [
+            {
+              "ok": true,
+              "authority": "DigiCert",
+              "filename": "commit.timestamp.digicert.com.tsr",
+              "bytes": 6007,
+              "gen_time_utc": "2026-12-11T09:45:59Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-12/commit.timestamp.digicert.com.tsr",
+              "pre_gate_margin_sec": 841.0
+            },
+            {
+              "ok": true,
+              "authority": "GitHub",
+              "filename": "commit.timestamp.githubapp.com.tsr",
+              "bytes": 1281,
+              "gen_time_utc": "2026-12-11T09:45:59Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-12/commit.timestamp.githubapp.com.tsr",
+              "pre_gate_margin_sec": 841.0
+            },
+            {
+              "ok": true,
+              "authority": "Sectigo",
+              "filename": "commit.timestamp.sectigo.com.tsr",
+              "bytes": 6636,
+              "gen_time_utc": "2026-12-11T09:46:04Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-12/commit.timestamp.sectigo.com.tsr",
+              "pre_gate_margin_sec": 836.0
+            },
+            {
+              "ok": true,
+              "authority": "Sigstore",
+              "filename": "commit.timestamp.sigstore.dev.tsr",
+              "bytes": 1261,
+              "gen_time_utc": "2026-12-11T09:45:59Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-12/commit.timestamp.sigstore.dev.tsr",
+              "pre_gate_margin_sec": 841.0
+            }
+          ],
+          "revealed": true,
+          "reveal": {
+            "bids_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/reveals/2026-12-12/bids.csv",
+            "salt_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/reveals/2026-12-12/salt.txt",
+            "bids_bytes": 34,
+            "salt_hex": "233823d386602733f8b8b6c77b10a5acab3bba23f6c27abd43f1683d55ce2cd0"
+          }
+        },
+        {
+          "op_day": "2026-12-13",
+          "commit_sha256": "7669ec34dccfb6babb57ab48526727d23717833f84aee2b87c18d5b8870c4af7",
+          "prev_hash": "7e69b79a00808b57b134e421a26da9ac466966bd25abb0f701a5e1f34bf2489a",
+          "leaf_hash": "264267dd6241380b78bea700c4311badea6cd87624d3d15fa0e1312be4ec9a72",
+          "code_git_sha": "278e8cc4713f3f4300dd92448036712aa4ceee76",
+          "n_orders": 0,
+          "is_no_trade": true,
+          "committed_at_utc": null,
+          "gate_utc": "2026-12-12T10:00:00Z",
+          "min_pre_gate_margin_sec": 868.0,
+          "commit_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-13/commit.json",
+          "ots_raw_url": null,
+          "tsas": [
+            {
+              "ok": true,
+              "authority": "DigiCert",
+              "filename": "commit.timestamp.digicert.com.tsr",
+              "bytes": 6007,
+              "gen_time_utc": "2026-12-12T09:45:32Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-13/commit.timestamp.digicert.com.tsr",
+              "pre_gate_margin_sec": 868.0
+            },
+            {
+              "ok": true,
+              "authority": "GitHub",
+              "filename": "commit.timestamp.githubapp.com.tsr",
+              "bytes": 1282,
+              "gen_time_utc": "2026-12-12T09:45:32Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-13/commit.timestamp.githubapp.com.tsr",
+              "pre_gate_margin_sec": 868.0
+            },
+            {
+              "ok": true,
+              "authority": "Sectigo",
+              "filename": "commit.timestamp.sectigo.com.tsr",
+              "bytes": 6636,
+              "gen_time_utc": "2026-12-12T09:45:32Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-13/commit.timestamp.sectigo.com.tsr",
+              "pre_gate_margin_sec": 868.0
+            },
+            {
+              "ok": true,
+              "authority": "Sigstore",
+              "filename": "commit.timestamp.sigstore.dev.tsr",
+              "bytes": 1262,
+              "gen_time_utc": "2026-12-12T09:45:32Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-13/commit.timestamp.sigstore.dev.tsr",
+              "pre_gate_margin_sec": 868.0
+            }
+          ],
+          "revealed": true,
+          "reveal": {
+            "bids_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/reveals/2026-12-13/bids.csv",
+            "salt_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/reveals/2026-12-13/salt.txt",
+            "bids_bytes": 34,
+            "salt_hex": "1ff0fb7992130e407942b1caf2844f5d73098b1ea1d533c7494cb87ed3b7403e"
+          }
+        },
+        {
+          "op_day": "2026-12-14",
+          "commit_sha256": "3a6a68edb0f26c9498bcc0f9ccc8d1a4d371434386c8f3948d1d0e81ac1d49bd",
+          "prev_hash": "7669ec34dccfb6babb57ab48526727d23717833f84aee2b87c18d5b8870c4af7",
+          "leaf_hash": "2079f3f338df5c7657be0a8eb3585121ac2decf3375f4bbc7310b3b47a8e74a0",
+          "code_git_sha": "f6eddbd06cef9387b5ef1b088978339ca3dd547a",
+          "n_orders": 0,
+          "is_no_trade": true,
+          "committed_at_utc": null,
+          "gate_utc": "2026-12-13T10:00:00Z",
+          "min_pre_gate_margin_sec": 1476.0,
+          "commit_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-14/commit.json",
+          "ots_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-14/commit.ots",
+          "tsas": [
+            {
+              "ok": true,
+              "authority": "DigiCert",
+              "filename": "commit.timestamp.digicert.com.tsr",
+              "bytes": 6007,
+              "gen_time_utc": "2026-12-13T09:35:19Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-14/commit.timestamp.digicert.com.tsr",
+              "pre_gate_margin_sec": 1481.0
+            },
+            {
+              "ok": true,
+              "authority": "GitHub",
+              "filename": "commit.timestamp.githubapp.com.tsr",
+              "bytes": 1279,
+              "gen_time_utc": "2026-12-13T09:35:20Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-14/commit.timestamp.githubapp.com.tsr",
+              "pre_gate_margin_sec": 1480.0
+            },
+            {
+              "ok": true,
+              "authority": "Sectigo",
+              "filename": "commit.timestamp.sectigo.com.tsr",
+              "bytes": 6636,
+              "gen_time_utc": "2026-12-13T09:35:24Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-14/commit.timestamp.sectigo.com.tsr",
+              "pre_gate_margin_sec": 1476.0
+            },
+            {
+              "ok": true,
+              "authority": "Sigstore",
+              "filename": "commit.timestamp.sigstore.dev.tsr",
+              "bytes": 1261,
+              "gen_time_utc": "2026-12-13T09:35:19Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-14/commit.timestamp.sigstore.dev.tsr",
+              "pre_gate_margin_sec": 1481.0
+            }
+          ],
+          "revealed": true,
+          "reveal": {
+            "bids_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/reveals/2026-12-14/bids.csv",
+            "salt_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/reveals/2026-12-14/salt.txt",
+            "bids_bytes": 34,
+            "salt_hex": "a366d853fb703ea0db1126c3836d39d6313c692959612b400494896b182918aa"
+          }
+        },
+        {
+          "op_day": "2026-12-15",
+          "commit_sha256": "3b8c2a3084b1884080e407af4a58a014f0aad468c7511fc184ac298f0ceed1b5",
+          "prev_hash": "3a6a68edb0f26c9498bcc0f9ccc8d1a4d371434386c8f3948d1d0e81ac1d49bd",
+          "leaf_hash": "c6dbed876eb349a9e857747784adcda63e2275a9968206f0e67290f643a7b6b8",
+          "code_git_sha": "f6eddbd06cef9387b5ef1b088978339ca3dd547a",
+          "n_orders": 0,
+          "is_no_trade": true,
+          "committed_at_utc": null,
+          "gate_utc": "2026-12-14T10:00:00Z",
+          "min_pre_gate_margin_sec": 1468.0,
+          "commit_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-15/commit.json",
+          "ots_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-15/commit.ots",
+          "tsas": [
+            {
+              "ok": true,
+              "authority": "DigiCert",
+              "filename": "commit.timestamp.digicert.com.tsr",
+              "bytes": 6006,
+              "gen_time_utc": "2026-12-14T09:35:26Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-15/commit.timestamp.digicert.com.tsr",
+              "pre_gate_margin_sec": 1474.0
+            },
+            {
+              "ok": true,
+              "authority": "GitHub",
+              "filename": "commit.timestamp.githubapp.com.tsr",
+              "bytes": 1279,
+              "gen_time_utc": "2026-12-14T09:35:27Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-15/commit.timestamp.githubapp.com.tsr",
+              "pre_gate_margin_sec": 1473.0
+            },
+            {
+              "ok": true,
+              "authority": "Sectigo",
+              "filename": "commit.timestamp.sectigo.com.tsr",
+              "bytes": 6635,
+              "gen_time_utc": "2026-12-14T09:35:32Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-15/commit.timestamp.sectigo.com.tsr",
+              "pre_gate_margin_sec": 1468.0
+            },
+            {
+              "ok": true,
+              "authority": "Sigstore",
+              "filename": "commit.timestamp.sigstore.dev.tsr",
+              "bytes": 1262,
+              "gen_time_utc": "2026-12-14T09:35:26Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-15/commit.timestamp.sigstore.dev.tsr",
+              "pre_gate_margin_sec": 1474.0
+            }
+          ],
+          "revealed": false,
+          "reveal": null
+        },
+        {
+          "op_day": "2026-12-16",
+          "commit_sha256": "8c94da00d6beb15bb96fba44aa8d544184e0e397fa0f57939f98151c2652a763",
+          "prev_hash": "3b8c2a3084b1884080e407af4a58a014f0aad468c7511fc184ac298f0ceed1b5",
+          "leaf_hash": "abbb214099b841b7a5ce185e6fded503bb2bf0b104812fc985ca24b89d615ec9",
+          "code_git_sha": "f6eddbd06cef9387b5ef1b088978339ca3dd547a",
+          "n_orders": 0,
+          "is_no_trade": true,
+          "committed_at_utc": null,
+          "gate_utc": "2026-12-15T10:00:00Z",
+          "min_pre_gate_margin_sec": 1481.0,
+          "commit_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-16/commit.json",
+          "ots_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-16/commit.ots",
+          "tsas": [
+            {
+              "ok": true,
+              "authority": "DigiCert",
+              "filename": "commit.timestamp.digicert.com.tsr",
+              "bytes": 6007,
+              "gen_time_utc": "2026-12-15T09:35:19Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-16/commit.timestamp.digicert.com.tsr",
+              "pre_gate_margin_sec": 1481.0
+            },
+            {
+              "ok": true,
+              "authority": "GitHub",
+              "filename": "commit.timestamp.githubapp.com.tsr",
+              "bytes": 1281,
+              "gen_time_utc": "2026-12-15T09:35:19Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-16/commit.timestamp.githubapp.com.tsr",
+              "pre_gate_margin_sec": 1481.0
+            },
+            {
+              "ok": true,
+              "authority": "Sectigo",
+              "filename": "commit.timestamp.sectigo.com.tsr",
+              "bytes": 6636,
+              "gen_time_utc": "2026-12-15T09:35:19Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-16/commit.timestamp.sectigo.com.tsr",
+              "pre_gate_margin_sec": 1481.0
+            },
+            {
+              "ok": true,
+              "authority": "Sigstore",
+              "filename": "commit.timestamp.sigstore.dev.tsr",
+              "bytes": 1263,
+              "gen_time_utc": "2026-12-15T09:35:19Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-16/commit.timestamp.sigstore.dev.tsr",
+              "pre_gate_margin_sec": 1481.0
+            }
+          ],
+          "revealed": false,
+          "reveal": null
+        },
+        {
+          "op_day": "2026-12-17",
+          "commit_sha256": "c0da1ca26680cc921bfc8f1cab6d51a46f7478b7e510d334943878cb2658ec5a",
+          "prev_hash": "8c94da00d6beb15bb96fba44aa8d544184e0e397fa0f57939f98151c2652a763",
+          "leaf_hash": "140b418a944b6b950c7b6e4d18354f537b4010711fe945bc01229e9b06fe1529",
+          "code_git_sha": "f6eddbd06cef9387b5ef1b088978339ca3dd547a",
+          "n_orders": 0,
+          "is_no_trade": true,
+          "committed_at_utc": null,
+          "gate_utc": "2026-12-16T10:00:00Z",
+          "min_pre_gate_margin_sec": 1476.0,
+          "commit_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-17/commit.json",
+          "ots_raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-17/commit.ots",
+          "tsas": [
+            {
+              "ok": true,
+              "authority": "DigiCert",
+              "filename": "commit.timestamp.digicert.com.tsr",
+              "bytes": 6008,
+              "gen_time_utc": "2026-12-16T09:35:18Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-17/commit.timestamp.digicert.com.tsr",
+              "pre_gate_margin_sec": 1482.0
+            },
+            {
+              "ok": true,
+              "authority": "GitHub",
+              "filename": "commit.timestamp.githubapp.com.tsr",
+              "bytes": 1282,
+              "gen_time_utc": "2026-12-16T09:35:19Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-17/commit.timestamp.githubapp.com.tsr",
+              "pre_gate_margin_sec": 1481.0
+            },
+            {
+              "ok": true,
+              "authority": "Sectigo",
+              "filename": "commit.timestamp.sectigo.com.tsr",
+              "bytes": 6637,
+              "gen_time_utc": "2026-12-16T09:35:24Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-17/commit.timestamp.sectigo.com.tsr",
+              "pre_gate_margin_sec": 1476.0
+            },
+            {
+              "ok": true,
+              "authority": "Sigstore",
+              "filename": "commit.timestamp.sigstore.dev.tsr",
+              "bytes": 1263,
+              "gen_time_utc": "2026-12-16T09:35:18Z",
+              "hash_alg": "sha256",
+              "raw_url": "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/0f21e791a1c0c5c37d230e25a3cd798f8f6cf847/nyiso/commits/2026-12-17/commit.timestamp.sigstore.dev.tsr",
+              "pre_gate_margin_sec": 1482.0
+            }
+          ],
+          "revealed": false,
+          "reveal": null
+        }
+      ],
+      "committed_count": 6,
+      "revealed_count": 3,
+      "settled_count": 3
+    }
+  }
+}

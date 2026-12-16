@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sophos Glass-Box — Live Cryptographic Power Ledger</title>
+  <meta name="description" content="Zero-trust pre-gate cryptographic audit terminal for Sophos live US wholesale power trading and physical BESS dispatch (CAISO & NYISO)." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <!-- VIEW 1: INTEGRITY HEADER -->
+    <header class="integrity-header" id="integrity-header">
+      <div class="header-top">
+        <div class="brand-block">
+          <div class="brand-kicker">SOPHOS QUANTITATIVE POWER · ZERO-TRUST AUDIT TERMINAL</div>
+          <h1 class="brand-title">Sophos Glass-Box <span class="title-sub">Live Pre-Committed Ledger</span></h1>
+        </div>
+        <div class="status-cluster">
+          <a id="ci-badge-link" class="status-pill status-loading" href="#" target="_blank" rel="noopener">
+            <span class="dot"></span>
+            <span id="verify-status-text">LOADING LEDGER…</span>
+          </a>
+          <a id="repo-link" class="ghost-btn" href="https://github.com/SaiStyles/Sophos-Live-Ledger" target="_blank" rel="noopener">
+            GitHub Audit Repo ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="meta-strip" id="meta-strip">
+        <div class="meta-cell">
+          <span class="meta-label">90-DAY FORWARD WINDOW</span>
+          <span class="meta-val mono" id="window-progress">—</span>
+          <div class="progress-track"><div class="progress-fill" id="window-bar" style="width:0%"></div></div>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-label">PINNED LEDGER HEAD</span>
+          <span class="meta-val mono" id="head-sha">—</span>
+          <span class="meta-sub" id="built-at">—</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-label">CAISO GENESIS H0 (SHA-256)</span>
+          <button class="hash-copy mono" id="caiso-h0" title="Click to copy full H0">—</button>
+          <span class="meta-sub" id="caiso-code-sha">—</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-label">NYISO GENESIS H0 (SHA-256)</span>
+          <button class="hash-copy mono" id="nyiso-h0" title="Click to copy full H0">—</button>
+          <span class="meta-sub" id="nyiso-code-sha">—</span>
+        </div>
+      </div>
+
+      <div class="honesty-bar">
+        <div class="honesty-copy">
+          <strong>Zero-Trust Standard:</strong> Compiled statically after passing canonical OpenSSL 3 verification against 4 hardcoded TSA roots (<span class="mono">DigiCert · Sectigo · GitHub · Sigstore</span>) + Bitcoin <span class="mono">.ots</span>. Click any day to run live browser WebCrypto SHA-256 chain &amp; reveal checks — or verify CMS signatures independently offline:
+        </div>
+        <div class="cli-box">
+          <code id="cli-cmd" class="mono">git clone https://github.com/SaiStyles/Sophos-Live-Ledger.git && cd Sophos-Live-Ledger && python3 verify.py</code>
+          <button id="copy-cli-btn" class="copy-btn" type="button">Copy CLI</button>
+        </div>
+      </div>
+
+      <details class="addenda-accordion" id="addenda-panel">
+        <summary>
+          <span>Pinned Code Commits &amp; TSA-Stamped Operational Addenda (<span id="addenda-count">0</span>)</span>
+          <span class="summary-hint">Click to inspect full audit trail</span>
+        </summary>
+        <div class="addenda-grid" id="addenda-grid"></div>
+      </details>
+    </header>
+
+    <!-- BOOK NAVIGATION -->
+    <nav class="book-tabs" role="tablist" aria-label="Active Live Books">
+      <button class="tab-btn active" data-tab="caiso" role="tab" aria-selected="true">
+        Book 1 · CAISO 4h Physical BESS
+        <span class="tab-pill mono" id="tab-caiso-pill">—</span>
+      </button>
+      <button class="tab-btn" data-tab="nyiso" role="tab" aria-selected="false">
+        Book 2 · NYISO Hedged Virtuals
+        <span class="tab-pill mono" id="tab-nyiso-pill">—</span>
+      </button>
+      <button class="tab-btn" data-tab="commits" role="tab" aria-selected="false">
+        Cryptographic Chain &amp; TSA Log
+        <span class="tab-pill mono" id="tab-commits-pill">—</span>
+      </button>
+    </nav>
+
+    <!-- VIEW 2: CAISO 4H PHYSICAL BESS -->
+    <section class="book-panel active" id="panel-caiso">
+      <div class="section-head">
+        <div>
+          <h2>CAISO 4h Physical BESS — Pure 15-min FMM</h2>
+          <p class="section-desc">
+            Zero-ML Hourly Cycle-Cap Analytical SDP · <span class="mono">100 MW / 400 MWh</span> LFP · <span class="mono">86% RTE</span> · <span class="mono">$15/MWh</span> wear · <span class="mono">1.5 cyc/d</span> cap · Strict <span class="mono">T-75m</span> lock-time SoC · Committed <span class="mono">&le; 22:45 PT</span> Day D-1.
+          </p>
+        </div>
+        <div class="benchmark-tag mono" id="caiso-bench-tag">Holdout Ref: SP15 60.26% · NP15 58.44%</div>
+      </div>
+
+      <div id="caiso-short-window-note" class="notice-banner notice-amber hidden"></div>
+
+      <div class="hub-cards" id="caiso-hub-cards"></div>
+
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h3>Cumulative Live P&amp;L Curve (Combined SP15 + NP15)</h3>
+            <span class="card-sub">Gross-of-GMC Net P&amp;L vs. After Conservative $0.50/MWh GMC (click any point or row to inspect cryptographic proofs)</span>
+          </div>
+          <div class="legend">
+            <span class="leg-item"><i class="swatch sw-green"></i>Cum Net P&amp;L</span>
+            <span class="leg-item"><i class="swatch sw-cyan"></i>Cum After GMC</span>
+          </div>
+        </div>
+        <div id="caiso-chart" class="chart-wrap"></div>
+      </div>
+
+      <div class="card table-card">
+        <div class="card-head">
+          <h3>Daily Settled CAISO Ledger (<span id="caiso-settled-n">0</span> settled days · <span class="mono">UNSCORED=0</span>)</h3>
+          <span class="card-sub">Click any operating day row to verify SHA-256 chain, salted reveal &amp; 4× TSA proofs</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="caiso-table">
+            <thead>
+              <tr>
+                <th>Op Day</th>
+                <th>Status</th>
+                <th class="num">SP15 Net ($)</th>
+                <th class="num">SP15 Cyc / SoC</th>
+                <th class="num">NP15 Net ($)</th>
+                <th class="num">NP15 Cyc / SoC</th>
+                <th class="num">Total Net ($)</th>
+                <th class="num">Cum After GMC ($)</th>
+                <th>OASIS FMM SHA-256</th>
+                <th>Audit</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: NYISO HEDGED VIRTUAL SPREADS -->
+    <section class="book-panel" id="panel-nyiso">
+      <div class="section-head">
+        <div>
+          <h2>NYISO Hedged Virtual Spreads — Pure MIS Shift-Factors</h2>
+          <p class="section-desc">
+            Empirical Shift-Factors (<span class="mono">R² = 0.9847</span>, 60-day half-life) · 8 Corridors across 11 Load Zones · <span class="mono">40 MW/zone</span> net cap · Committed <span class="mono">&le; 05:00 ET</span> Day D-1.
+          </p>
+        </div>
+      </div>
+
+      <div class="notice-banner notice-cyan" id="nyiso-seasonality-note"></div>
+
+      <div class="kpi-grid" id="nyiso-kpis"></div>
+
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h3>Cumulative NYISO Net P&amp;L (After Uplift &amp; BPCG Friction)</h3>
+            <span class="card-sub">Mandatory NO_TRADE days logged pre-gate with zero cherry-picking</span>
+          </div>
+        </div>
+        <div id="nyiso-chart" class="chart-wrap"></div>
+      </div>
+
+      <div class="card table-card">
+        <div class="card-head">
+          <h3>Daily Settled NYISO Ledger (<span id="nyiso-settled-n">0</span> settled days)</h3>
+          <span class="card-sub">Click any row to open cryptographic proof drawer</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="nyiso-table">
+            <thead>
+              <tr>
+                <th>Op Day</th>
+                <th class="num">Cleared MW</th>
+                <th class="num">Gross P&amp;L ($)</th>
+                <th class="num">Congestion ($)</th>
+                <th class="num">Loss ($)</th>
+                <th class="num">Friction ($)</th>
+                <th class="num">Net P&amp;L ($)</th>
+                <th>MIS Price SHA-256</th>
+                <th>Audit</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMMITS & TSA LOG MATRIX -->
+    <section class="book-panel" id="panel-commits">
+      <div class="section-head">
+        <div>
+          <h2>Unbroken Pre-Gate Commitment Chain &amp; TSA Timestamps</h2>
+          <p class="section-desc">
+            Every calendar day in the 91-day forward window must be committed before gate closure (<span class="mono">prev_hash</span> links back to Genesis <span class="mono">H0</span>). Unsettled future days remain sealed until market settlement completes.
+          </p>
+        </div>
+      </div>
+      <div class="commits-two-col" id="commits-matrix"></div>
+    </section>
+
+    <footer class="site-footer">
+      <span>Sophos Glass-Box Static Terminal · Zero backend · Zero browser GitHub API calls · Built solely from verified Git-tracked commits in <a href="https://github.com/SaiStyles/Sophos-Live-Ledger" target="_blank" rel="noopener">SaiStyles/Sophos-Live-Ledger</a>.</span>
+      <span class="mono">Legacy root PJM prereg (2026-12-11): aborted pre-Day-1 (0 trades)</span>
+    </footer>
+  </div>
+
+  <!-- VIEW 4: DAY AUDIT & LIVE WEBCRYPTO DRAWER -->
+  <div class="drawer-backdrop hidden" id="drawer-backdrop"></div>
+  <aside class="audit-drawer hidden" id="audit-drawer" aria-label="Cryptographic Day Audit Drawer">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-kicker mono" id="drawer-kicker">CRYPTOGRAPHIC DAY AUDIT</div>
+        <h3 id="drawer-title">—</h3>
+      </div>
+      <button class="close-btn" id="close-drawer-btn" type="button" aria-label="Close drawer">✕</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

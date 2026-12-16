@@ -1,0 +1,61 @@
+name: Build and Deploy Sophos Glass-Box Terminal
+
+on:
+  push:
+    branches:
+      - main
+  repository_dispatch:
+    types:
+      - ledger-updated
+  schedule:
+    # Aligned ~15-30m after live NYISO/CAISO commit & settle pushes
+    - cron: "15 10 * * *"
+    - cron: "45 22 * * *"
+    - cron: "30 18 * * *"
+    - cron: "05 07 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout sophos-terminal
+        uses: actions/checkout@v4
+
+      - name: Checkout Sophos-Live-Ledger (read-only)
+        uses: actions/checkout@v4
+        with:
+          repository: SaiStyles/Sophos-Live-Ledger
+          ref: main
+          path: ledger-src
+
+      - name: Gate on canonical OpenSSL verifier & compile single static ledger.json
+        run: |
+          openssl version
+          python3 --version
+          python3 scripts/build_ledger.py --ledger-dir ledger-src --out site/data/ledger.json
+
+      - name: Upload static site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
