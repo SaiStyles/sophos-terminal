@@ -567,23 +567,23 @@ function renderCaiso() {
       <tr data-day="${esc(r.op_day)}">
         <td class="mono" style="font-weight:700">${esc(r.op_day)}</td>
         <td><span class="badge ${stBadge}">${esc(st)}</span></td>
-        <td class="num ${r["sp15_net_pnl_$"] >= 0 ? "pos" : "neg"}">${esc(fmtSignedUsd(r["sp15_net_pnl_$"], 2))}</td>
+        <td class="num ${r["sp15_net_pnl_$"] >= 0 ? "pos" : "neg"}" title="${esc(fmtSignedUsd(r["sp15_net_pnl_$"], 2))}">${esc(fmtSignedUsd(r["sp15_net_pnl_$"], 0))}</td>
         <td class="num">
           <span class="soc-cell">
-            <span>${Number(r.sp15_cyc).toFixed(2)}c · ${spSoc.toFixed(1)}%</span>
+            <span>${Number(r.sp15_cyc).toFixed(2)}c · ${spSoc.toFixed(0)}%</span>
             <span class="soc-micro" title="SP15 End SoC ${spSoc.toFixed(1)}%"><span class="soc-micro-fill" style="width:${spSoc.toFixed(0)}%"></span></span>
           </span>
         </td>
-        <td class="num ${r["np15_net_pnl_$"] >= 0 ? "pos" : "neg"}">${esc(fmtSignedUsd(r["np15_net_pnl_$"], 2))}</td>
+        <td class="num ${r["np15_net_pnl_$"] >= 0 ? "pos" : "neg"}" title="${esc(fmtSignedUsd(r["np15_net_pnl_$"], 2))}">${esc(fmtSignedUsd(r["np15_net_pnl_$"], 0))}</td>
         <td class="num">
           <span class="soc-cell">
-            <span>${Number(r.np15_cyc).toFixed(2)}c · ${npSoc.toFixed(1)}%</span>
+            <span>${Number(r.np15_cyc).toFixed(2)}c · ${npSoc.toFixed(0)}%</span>
             <span class="soc-micro" title="NP15 End SoC ${npSoc.toFixed(1)}%"><span class="soc-micro-fill" style="width:${npSoc.toFixed(0)}%"></span></span>
           </span>
         </td>
-        <td class="num ${r["total_net_pnl_$"] >= 0 ? "pos" : "neg"}" style="font-weight:700">${esc(fmtSignedUsd(r["total_net_pnl_$"], 2))}</td>
-        <td class="num">${esc(fmtSignedUsd(r["cum_after_gmc_$"], 2))}</td>
-        <td class="mono" style="color:var(--muted)" title="${esc(r.fmm_sha256)}">${esc(shortHash(r.fmm_sha256, 8))}</td>
+        <td class="num ${r["total_net_pnl_$"] >= 0 ? "pos" : "neg"}" style="font-weight:700" title="${esc(fmtSignedUsd(r["total_net_pnl_$"], 2))}">${esc(fmtSignedUsd(r["total_net_pnl_$"], 0))}</td>
+        <td class="num" title="${esc(fmtSignedUsd(r["cum_after_gmc_$"], 2))}">${esc(fmtSignedUsd(r["cum_after_gmc_$"], 0))}</td>
+        <td class="mono col-hash" style="color:var(--muted)" title="${esc(r.fmm_sha256)}">${esc(shortHash(r.fmm_sha256, 8))}</td>
         <td class="num"><button class="inspect-btn" type="button">Audit</button></td>
       </tr>
     `;
@@ -632,7 +632,7 @@ function renderNyiso() {
       <td class="num">${esc(fmtSignedUsd(r.loss_pnl, 2))}</td>
       <td class="num">${esc(fmtUsd(r.friction_cost, 2))}</td>
       <td class="num ${r.net_pnl > 0 ? "pos" : (r.net_pnl < 0 ? "neg" : "flat")}" style="font-weight:700">${esc(fmtSignedUsd(r.net_pnl, 2))}</td>
-      <td class="mono" style="color:var(--muted)" title="${esc(r.price_sha256)}">${esc(shortHash(r.price_sha256, 10))}</td>
+      <td class="mono col-hash" style="color:var(--muted)" title="${esc(r.price_sha256)}">${esc(shortHash(r.price_sha256, 8))}</td>
       <td class="num"><button class="inspect-btn" type="button">Audit</button></td>
     </tr>
   `).join("");

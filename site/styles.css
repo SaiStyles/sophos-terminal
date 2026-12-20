@@ -17,29 +17,29 @@ html[data-theme="pine"] {
   --border-subtle: #20312b;
   --border-strong: #415c51;
 
-  --ink: #f2efe7;
-  --muted: #a6b7ae;
-  --dim: #7b9086;
+  --ink: #f6f4ee;
+  --muted: #c5d1ca;
+  --dim: #9eb0a6;
 
   /* Celadon-verdigris (positive / verified / primary curve) */
-  --pos: #6ed0a8;
-  --pos-bg: rgba(110, 208, 168, 0.11);
-  --pos-bd: rgba(110, 208, 168, 0.34);
+  --pos: #7ae0b6;
+  --pos-bg: rgba(122, 224, 182, 0.12);
+  --pos-bd: rgba(122, 224, 182, 0.36);
 
   /* Pale brushed brass (cryptographic seals, H0 hashes, active tabs, benchmark) */
-  --accent: #d8bf86;
-  --accent-bg: rgba(216, 191, 134, 0.11);
-  --accent-bd: rgba(216, 191, 134, 0.36);
+  --accent: #e4cd96;
+  --accent-bg: rgba(228, 205, 150, 0.12);
+  --accent-bd: rgba(228, 205, 150, 0.38);
 
   /* Burnished amber-ochre (warnings / sealed) */
-  --warn: #e29e4e;
-  --warn-bg: rgba(226, 158, 78, 0.11);
-  --warn-bd: rgba(226, 158, 78, 0.36);
+  --warn: #ebb062;
+  --warn-bg: rgba(235, 176, 98, 0.12);
+  --warn-bd: rgba(235, 176, 98, 0.38);
 
   /* Oxidized clay terracotta (losses / violations) */
-  --neg: #e07a68;
-  --neg-bg: rgba(224, 122, 104, 0.12);
-  --neg-bd: rgba(224, 122, 104, 0.38);
+  --neg: #f08c7a;
+  --neg-bg: rgba(240, 140, 122, 0.13);
+  --neg-bd: rgba(240, 140, 122, 0.40);
 
   --chart-grid: rgba(44, 64, 56, 0.65);
   --chart-zero: rgba(166, 183, 174, 0.42);
@@ -69,9 +69,9 @@ html[data-theme="geneva"] {
   --border-subtle: #d5dcd8;
   --border-strong: #184b3c;
 
-  --ink: #17201d;
-  --muted: #4b5954;
-  --dim: #6c7a74;
+  --ink: #141c19;
+  --muted: #394641;
+  --dim: #52615b;
 
   /* Deep Geneva Racing Pine */
   --pos: #185e47;
@@ -553,7 +553,7 @@ a:hover { text-decoration: underline; }
 }
 .hm-item:nth-child(3n) { border-right: none; }
 .hm-item:nth-last-child(-n+3) { border-bottom: none; }
-.hm-k { font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--dim); }
+.hm-k { font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .hm-v { font-size: 13px; font-weight: 600; color: var(--ink); }
 .hm-v.pos { color: var(--pos); }
 .hm-v.neg { color: var(--neg); }
@@ -610,33 +610,35 @@ a:hover { text-decoration: underline; }
 .chart-wrap { width: 100%; padding: 14px 16px 10px; }
 .chart-svg { width: 100%; height: auto; display: block; overflow: visible; }
 
-.table-scroll { overflow-x: auto; }
-.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.table-scroll { overflow-x: auto; scrollbar-width: thin; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; table-layout: auto; }
 .data-table th {
   text-align: left;
-  padding: 9px 12px;
+  padding: 10px 9px;
   border-bottom: 1px solid var(--border);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   color: var(--muted);
   white-space: nowrap;
   background: var(--surface-alt);
 }
 .data-table td {
-  padding: 9px 12px;
+  padding: 10px 9px;
   border-bottom: 1px solid var(--border-subtle);
   white-space: nowrap;
 }
+.data-table th:first-child, .data-table td:first-child { padding-left: 16px; }
+.data-table th:last-child, .data-table td:last-child { padding-right: 16px; }
 .data-table tbody tr { cursor: pointer; }
 .data-table tbody tr:hover { background: var(--surface-hover); }
 .data-table th.num, .data-table td.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
-.soc-cell { display: inline-flex; align-items: center; justify-content: flex-end; gap: 7px; }
+.soc-cell { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; }
 .soc-micro {
-  width: 34px;
+  width: 26px;
   height: 5px;
   border-radius: 2px;
   background: var(--gauge-track);
@@ -856,6 +858,14 @@ a:hover { text-decoration: underline; }
   font-size: 10.5px;
   letter-spacing: 0.04em;
   color: var(--dim);
+}
+
+@media (max-width: 1100px) {
+  .soc-micro { display: none; }
+}
+
+@media (max-width: 1020px) {
+  .col-hash { display: none; }
 }
 
 @media (max-width: 920px) {
