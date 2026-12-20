@@ -50,6 +50,15 @@ def test_build_ledger_head_archive_gates_on_verify_and_zero_leakage(tmp_path: Pa
                 assert c["reveal"]["bids_raw_url"].startswith(
                     f"https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/{data['meta']['ledger_head_sha']}/"
                 )
+                if book_key == "caiso" and not c["is_no_trade"]:
+                    pcurves = c["reveal"].get("policy_curves")
+                    assert isinstance(pcurves, dict), f"Missing policy_curves on revealed CAISO day {c['op_day']}"
+                    for hub in ("TH_SP15_GEN-APND", "TH_NP15_GEN-APND"):
+                        assert hub in pcurves
+                        hc = pcurves[hub]
+                        assert 23 <= len(hc["hours"]) <= 25
+                        assert len(hc["dam"]) == len(hc["chg_bid"]) == len(hc["dis_ask"]) == len(hc["hours"])
+                        assert all(d >= ch for ch, d in zip(hc["chg_bid"], hc["dis_ask"]))
             auths = {t["authority"] for t in c["tsas"]}
             assert auths >= {"DigiCert", "Sectigo", "GitHub", "Sigstore"}, f"Unexpected TSA names: {auths}"
 

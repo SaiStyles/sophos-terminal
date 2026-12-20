@@ -3,6 +3,7 @@
 const $ = (sel) => document.querySelector(sel);
 const REPO_RAW_PREFIX = "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/";
 const ALLOWED_LINK_HOSTS = new Set(["github.com", "raw.githubusercontent.com"]);
+const THEME_STORAGE_KEY = "sophos_glassbox_theme";
 let LEDGER = null;
 
 function fmtUsd(v, digits = 0) {
@@ -74,6 +75,34 @@ function assertPinnedRawUrl(rawUrl, headSha) {
     throw new Error(`Refused unpinned URL origin/commit: ${u.href}`);
   }
   return u.href;
+}
+
+function parsePctNumber(rawStr) {
+  const m = String(rawStr || "").match(/-?\d+(?:\.\d+)?/);
+  return m ? Number(m[0]) : null;
+}
+
+/* ============================================================================
+ * Theme Switcher (Paper Archival Ledger default | Flat Trading Desk)
+ * ========================================================================== */
+function applyTheme(themeName) {
+  const clean = themeName === "desk" ? "desk" : "paper";
+  document.documentElement.setAttribute("data-theme", clean);
+  document.querySelectorAll(".theme-btn").forEach((btn) => {
+    const active = btn.dataset.themeSet === clean;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  try { localStorage.setItem(THEME_STORAGE_KEY, clean); } catch { /* ignore storage errors */ }
+}
+
+function initTheme() {
+  let saved = "paper";
+  try { saved = localStorage.getItem(THEME_STORAGE_KEY) || "paper"; } catch { saved = "paper"; }
+  applyTheme(saved);
+  document.querySelectorAll(".theme-btn").forEach((btn) => {
+    btn.addEventListener("click", () => applyTheme(btn.dataset.themeSet));
+  });
 }
 
 /* ============================================================================
@@ -182,20 +211,20 @@ async function runBrowserWebCryptoCheck(bookKey, commitIdx, logEl, btnEl) {
 }
 
 /* ============================================================================
- * Clean Proportional Inline SVG Line Chart (Zero external chart bundle)
+ * Publication-Grade Theme-Aware Inline SVG Charts (Zero external chart libs)
  * ========================================================================== */
 function renderEquitySvg(container, rows, seriesDefs, onPointClick) {
   if (!rows.length) {
     container.innerHTML = `<div style="padding:36px;text-align:center;color:var(--dim)" class="mono">No settled days yet.</div>`;
     return;
   }
-  const W = 900, H = 230, padL = 72, padR = 24, padT = 18, padB = 34;
+  const W = 960, H = 232, padL = 76, padR = 24, padT = 18, padB = 34;
   const allVals = [0];
   for (const r of rows) for (const s of seriesDefs) allVals.push(Number(r[s.key] || 0));
   let minY = Math.min(...allVals);
   let maxY = Math.max(...allVals);
   if (Math.abs(maxY - minY) < 1) { minY -= 100; maxY += 100; }
-  const padY = (maxY - minY) * 0.12;
+  const padY = (maxY - minY) * 0.14;
   minY -= padY; maxY += padY;
 
   const xOf = (i) => rows.length === 1
@@ -207,24 +236,31 @@ function renderEquitySvg(container, rows, seriesDefs, onPointClick) {
   for (let k = 0; k <= 4; k++) {
     const val = minY + (k / 4) * (maxY - minY);
     const y = yOf(val);
-    gridLines.push(`<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1c2533" stroke-dasharray="3 3" />`);
-    gridLines.push(`<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#6d7f99" font-size="11" font-family="var(--mono)">${esc(fmtUsd(val, 0))}</text>`);
+    gridLines.push(`<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--chart-grid)" stroke-width="1" />`);
+    gridLines.push(`<text x="${padL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--dim)" font-size="11" font-family="var(--mono)">${esc(fmtUsd(val, 0))}</text>`);
   }
   const zeroY = yOf(0);
-  const zeroLine = `<line x1="${padL}" y1="${zeroY}" x2="${W - padR}" y2="${zeroY}" stroke="#334155" stroke-width="1.2" />`;
+  const zeroLine = `<line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W - padR}" y2="${zeroY.toFixed(1)}" stroke="var(--chart-zero)" stroke-width="1.2" stroke-dasharray="4 3" />`;
+
+  // Subtle archival area fill under primary series
+  let areaPath = "";
+  if (rows.length >= 2 && seriesDefs.length > 0) {
+    const primary = seriesDefs[0];
+    const pts = rows.map((r, i) => `${xOf(i).toFixed(1)},${yOf(Number(r[primary.key] || 0)).toFixed(1)}`).join(" ");
+    areaPath = `<polygon points="${xOf(0).toFixed(1)},${zeroY.toFixed(1)} ${pts} ${xOf(rows.length - 1).toFixed(1)},${zeroY.toFixed(1)}" fill="var(--chart-area)" />`;
+  }
 
   const paths = seriesDefs.map((s) => {
     const pts = rows.map((r, i) => `${xOf(i).toFixed(1)},${yOf(Number(r[s.key] || 0)).toFixed(1)}`).join(" ");
     const dots = rows.map((r, i) => {
       const cx = xOf(i).toFixed(1);
       const cy = yOf(Number(r[s.key] || 0)).toFixed(1);
-      return `<circle class="pt-dot" data-day="${esc(r.op_day)}" cx="${cx}" cy="${cy}" r="4.2" fill="${s.color}" stroke="#080b10" stroke-width="1.5" style="cursor:pointer"><title>${esc(r.op_day)} · ${esc(s.label)}: ${esc(fmtSignedUsd(r[s.key], 2))}</title></circle>`;
+      return `<circle class="pt-dot" data-day="${esc(r.op_day)}" cx="${cx}" cy="${cy}" r="4.2" fill="${s.color}" stroke="var(--surface)" stroke-width="1.8" style="cursor:pointer"><title>${esc(r.op_day)} · ${esc(s.label)}: ${esc(fmtSignedUsd(r[s.key], 2))}</title></circle>`;
     }).join("");
     return `<polyline fill="none" stroke="${s.color}" stroke-width="${s.width || 2.2}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""} points="${pts}" />${dots}`;
   }).join("");
 
-  // Spacing-aware X-axis ticks (prevents penultimate-to-last label collisions across N=1..91)
-  const step = Math.max(1, Math.ceil(rows.length / 7));
+  const step = Math.max(1, Math.ceil(rows.length / 8));
   const lastIdx = rows.length - 1;
   const lastX = xOf(lastIdx);
   const xLabels = rows.map((r, i) => {
@@ -232,17 +268,140 @@ function renderEquitySvg(container, rows, seriesDefs, onPointClick) {
     const isStep = i % step === 0;
     if (!isLast && !isStep) return "";
     if (!isLast && Math.abs(lastX - xOf(i)) < 54) return "";
-    return `<text x="${xOf(i).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#6d7f99" font-size="11" font-family="var(--mono)">${esc(r.op_day.slice(5))}</text>`;
+    return `<text x="${xOf(i).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="var(--dim)" font-size="11" font-family="var(--mono)">${esc(r.op_day.slice(5))}</text>`;
   }).join("");
 
-  container.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">${gridLines.join("")}${zeroLine}${paths}${xLabels}</svg>`;
+  container.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">${gridLines.join("")}${areaPath}${zeroLine}${paths}${xLabels}</svg>`;
   container.querySelectorAll(".pt-dot").forEach((el) => {
     el.addEventListener("click", () => onPointClick(el.dataset.day));
   });
 }
 
+function renderSocTrajectorySvg(container, rows, onPointClick) {
+  if (!rows.length) {
+    container.innerHTML = `<div style="padding:24px;text-align:center;color:var(--dim)" class="mono">No settled days yet.</div>`;
+    return;
+  }
+  const W = 960, H = 166, padL = 76, padR = 24, padT = 16, padB = 30;
+  const xOf = (i) => rows.length === 1
+    ? padL + (W - padL - padR) * 0.5
+    : padL + (i / (rows.length - 1)) * (W - padL - padR);
+  const yOf = (pct) => padT + (1 - pct / 100) * (H - padT - padB);
+
+  const grid = [0, 25, 50, 75, 100].map((v) => {
+    const y = yOf(v);
+    const isMid = v === 50;
+    return `
+      <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}"
+        stroke="${isMid ? "var(--chart-zero)" : "var(--chart-grid)"}"
+        stroke-width="${isMid ? "1.2" : "1"}"
+        ${isMid ? 'stroke-dasharray="4 3"' : ""} />
+      <text x="${padL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--dim)" font-size="10.5" font-family="var(--mono)">${v}%</text>
+    `;
+  }).join("");
+
+  const series = [
+    { key: "sp15_end_soc", label: "SP15 End SoC", color: "var(--pos)", dash: "" },
+    { key: "np15_end_soc", label: "NP15 End SoC", color: "var(--accent)", dash: "5 3" },
+  ];
+
+  const lines = series.map((s) => {
+    const pts = rows.map((r, i) => `${xOf(i).toFixed(1)},${yOf(Number(r[s.key] || 0) * 100).toFixed(1)}`).join(" ");
+    const dots = rows.map((r, i) => {
+      const pct = Number(r[s.key] || 0) * 100;
+      return `<circle class="pt-dot" data-day="${esc(r.op_day)}" cx="${xOf(i).toFixed(1)}" cy="${yOf(pct).toFixed(1)}" r="3.6" fill="${s.color}" stroke="var(--surface)" stroke-width="1.5" style="cursor:pointer"><title>${esc(r.op_day)} · ${esc(s.label)}: ${pct.toFixed(1)}%</title></circle>`;
+    }).join("");
+    return `<polyline fill="none" stroke="${s.color}" stroke-width="2" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""} points="${pts}" />${dots}`;
+  }).join("");
+
+  const step = Math.max(1, Math.ceil(rows.length / 8));
+  const lastIdx = rows.length - 1;
+  const lastX = xOf(lastIdx);
+  const xLabels = rows.map((r, i) => {
+    const isLast = i === lastIdx;
+    const isStep = i % step === 0;
+    if (!isLast && !isStep) return "";
+    if (!isLast && Math.abs(lastX - xOf(i)) < 54) return "";
+    return `<text x="${xOf(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="var(--dim)" font-size="10.5" font-family="var(--mono)">${esc(r.op_day.slice(5))}</text>`;
+  }).join("");
+
+  container.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">${grid}${lines}${xLabels}</svg>`;
+  container.querySelectorAll(".pt-dot").forEach((el) => {
+    el.addEventListener("click", () => onPointClick(el.dataset.day));
+  });
+}
+
+function renderPolicyCurveSvg(container, curveData) {
+  if (!curveData || !Array.isArray(curveData.hours) || !curveData.hours.length) {
+    container.innerHTML = `<div style="padding:18px;text-align:center;color:var(--dim)" class="mono">No policy curve data available.</div>`;
+    return;
+  }
+  const { hours, dam, chg_bid: chg, dis_ask: dis } = curveData;
+  const n = hours.length;
+  const W = 540, H = 200, padL = 52, padR = 14, padT = 16, padB = 28;
+  const vals = [...dam, ...chg, ...dis].filter((v) => Number.isFinite(v));
+  let minY = Math.min(...vals, 0);
+  let maxY = Math.max(...vals, 40);
+  const span = Math.max(15, maxY - minY);
+  minY -= span * 0.1;
+  maxY += span * 0.12;
+
+  const xOf = (i) => n === 1 ? padL + (W - padL - padR) * 0.5 : padL + (i / (n - 1)) * (W - padL - padR);
+  const yOf = (v) => padT + (1 - (v - minY) / (maxY - minY)) * (H - padT - padB);
+
+  const grid = [];
+  for (let k = 0; k <= 4; k++) {
+    const v = minY + (k / 4) * (maxY - minY);
+    const y = yOf(v);
+    grid.push(`<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--chart-grid)" stroke-width="1" />`);
+    grid.push(`<text x="${padL - 7}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="var(--dim)" font-size="10" font-family="var(--mono)">$${Math.round(v)}</text>`);
+  }
+
+  // Shaded Bellman deadband polygon between chg_bid (lower) and dis_ask (upper)
+  const upperPts = dis.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`);
+  const lowerPtsRev = [...chg].reverse().map((v, idx) => {
+    const i = n - 1 - idx;
+    return `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`;
+  });
+  const deadbandPoly = `<polygon points="${upperPts.join(" ")} ${lowerPtsRev.join(" ")}" fill="var(--chart-deadband)" />`;
+
+  const mkLine = (arr, color, width, dash = "") => {
+    const pts = arr.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(" ");
+    return `<polyline fill="none" stroke="${color}" stroke-width="${width}" ${dash ? `stroke-dasharray="${dash}"` : ""} points="${pts}" />`;
+  };
+
+  // Highlight hours where DAM clears below Charge Bid (emerald dot) or above Discharge Ask (crimson dot)
+  const regimeDots = dam.map((v, i) => {
+    const cx = xOf(i).toFixed(1);
+    const cy = yOf(v).toFixed(1);
+    const isChg = v <= chg[i];
+    const isDis = v >= dis[i];
+    const fill = isChg ? "var(--pos)" : (isDis ? "var(--neg)" : "var(--ink)");
+    const regime = isChg ? "CHARGE REGIME" : (isDis ? "DISCHARGE REGIME" : "HOLD / DEADBAND");
+    return `<circle cx="${cx}" cy="${cy}" r="${isChg || isDis ? "3.4" : "2.1"}" fill="${fill}" stroke="var(--surface)" stroke-width="1"><title>${esc(hours[i])} PT · ${regime} · DAM $${v.toFixed(2)} | Bid $${chg[i].toFixed(2)} | Ask $${dis[i].toFixed(2)}</title></circle>`;
+  }).join("");
+
+  const xTicks = hours.map((h, i) => {
+    if (i % 4 !== 0 && i !== n - 1) return "";
+    if (i !== n - 1 && (n - 1 - i) < 2) return "";
+    return `<text x="${xOf(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="var(--dim)" font-size="10" font-family="var(--mono)">${esc(h)}</text>`;
+  }).join("");
+
+  container.innerHTML = `
+    <svg class="chart-svg" viewBox="0 0 ${W} ${H}">
+      ${grid.join("")}
+      ${deadbandPoly}
+      ${mkLine(dis, "var(--neg)", 1.6, "4 3")}
+      ${mkLine(chg, "var(--pos)", 1.6, "4 3")}
+      ${mkLine(dam, "var(--ink)", 2.2)}
+      ${regimeDots}
+      ${xTicks}
+    </svg>
+  `;
+}
+
 /* ============================================================================
- * Render Views 1-4
+ * Render Header, Books & Drawer
  * ========================================================================== */
 function renderHeader() {
   const { meta, books } = LEDGER;
@@ -268,6 +427,7 @@ function renderHeader() {
   const committedMax = Math.max(Number(caiso.committed_count || 0), Number(nyiso.committed_count || 0));
   $("#window-progress").textContent = `Day ${elapsedDay} / ${totalDays} · ${committedMax} committed`;
   $("#window-bar").style.width = `${Math.min(100, (elapsedDay / totalDays) * 100).toFixed(1)}%`;
+  $("#window-dates").textContent = `${caiso.live_window_start} → ${caiso.live_window_end}`;
 
   $("#head-sha").textContent = String(meta.ledger_head_sha || "").slice(0, 12);
   $("#built-at").textContent = `Compiled ${meta.built_at_utc}`;
@@ -283,6 +443,7 @@ function renderHeader() {
   $("#nyiso-code-sha").textContent = `SHA ${String(nyiso.active_code_sha || "").slice(0, 8)} · ${nyiso.addenda.length} addenda`;
 
   $("#cli-cmd").textContent = meta.cli_verify_cmd;
+  $("#cli-cmd").title = meta.cli_verify_cmd;
   $("#copy-cli-btn").onclick = () => copyText(meta.cli_verify_cmd, $("#copy-cli-btn"));
 
   const allAddenda = [
@@ -324,30 +485,50 @@ function renderCaiso() {
   if (settledN < 20) {
     const note = $("#caiso-short-window-note");
     note.classList.remove("hidden");
-    note.innerHTML = `<strong>Short-Window Transparency (N = ${settledN} settled days):</strong> Early multi-day windows are sensitive to terminal State-of-Charge (Inv MTM) relative to a small Oracle denominator (e.g., NP15). MTM-adjusted capture intentionally prevents boundary-SoC gaming and stabilizes as settled days exceed 20+.`;
+    note.innerHTML = `<strong>Short-Window Transparency (N = ${settledN} settled days):</strong> Early multi-day windows are sensitive to terminal battery charge (Inv MTM) relative to a small Oracle denominator. Asymmetric MTM prevents boundary-SoC gaming and converges toward holdout capture above 20+ settled days.`;
   }
 
   const hubs = (ts && ts.hubs) ? ts.hubs : [];
   $("#caiso-hub-cards").innerHTML = hubs.map((h) => {
-    const mtmHeadline = String(h.mtm_adj_capture || "").split("(")[0].trim();
+    const rawStr = String(h.mtm_adj_capture || "");
+    const mtmHeadline = rawStr.split("(")[0].trim();
+    const rawParen = rawStr.includes("(") ? `Raw cash ${rawStr.slice(rawStr.indexOf("("))}` : "";
+    const pctNum = parsePctNumber(mtmHeadline);
     const isNeg = mtmHeadline.startsWith("-");
-    const bench = h.hub.includes("SP15") ? "60.26% holdout" : "58.44% holdout";
+    const isSp15 = h.hub.includes("SP15");
+    const benchPct = isSp15 ? 60.26 : 58.44;
+    const fillWidth = pctNum === null ? 0 : Math.min(100, Math.max(0, Math.abs(pctNum)));
+
     return `
-      <div class="card hub-card">
+      <div class="hub-card">
         <div class="hub-header">
           <div>
-            <div class="hub-name mono">${esc(h.hub)}</div>
-            <div class="card-sub">MTM-Adj Capture vs. Window MILP Oracle (${bench})</div>
+            <div class="hub-code mono">${esc(h.hub)}</div>
+            <div class="hub-sub">${isSp15 ? "Southern California · Solar Duck-Curve Hub" : "Northern California · Hydro & Thermal Hub"}</div>
           </div>
-          <div class="hub-capture mono ${isNeg ? "neg" : "pos"}">${esc(mtmHeadline)}</div>
+          <div class="hub-capture-block">
+            <div class="hub-capture ${isNeg ? "neg" : "pos"}">${esc(mtmHeadline)}</div>
+            <div class="hub-capture-raw mono">MTM-Adj Oracle · ${esc(rawParen)}</div>
+          </div>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-track" title="MTM-Adj Capture vs. ${benchPct}% 2-year holdout reference">
+            <div class="gauge-fill ${isNeg ? "neg-fill" : ""}" style="width:${fillWidth.toFixed(1)}%"></div>
+            <div class="gauge-bench" style="left:${benchPct}%" title="2-yr holdout benchmark: ${benchPct}%"></div>
+          </div>
+          <div class="gauge-labels mono">
+            <span>0%</span>
+            <span>Holdout ref: ${benchPct}%</span>
+            <span>100% Oracle</span>
+          </div>
         </div>
         <div class="hub-metrics">
-          <div class="hm-item"><span class="hm-k">Gross Net P&amp;L</span><span class="hm-v mono">${esc(h.gross_pnl)}</span></div>
-          <div class="hm-item"><span class="hm-k">Rate ($/kW-mo)</span><span class="hm-v mono">${esc(h.kw_mo)}</span></div>
-          <div class="hm-item"><span class="hm-k">Window Oracle</span><span class="hm-v mono">${esc(h.window_oracle_kw_mo)}/kW-mo</span></div>
-          <div class="hm-item"><span class="hm-k">After $0.50 GMC</span><span class="hm-v mono">${esc(h.after_gmc)}</span></div>
-          <div class="hm-item"><span class="hm-k">Avg Cycles / End SoC</span><span class="hm-v mono">${esc(h.avg_cyc_d)} · ${esc(h.end_soc)}</span></div>
-          <div class="hm-item"><span class="hm-k">Inventory MTM</span><span class="hm-v mono">${esc(h.inv_mtm)}</span></div>
+          <div class="hm-item"><span class="hm-k mono">Gross Net P&amp;L</span><span class="hm-v mono">${esc(h.gross_pnl)}</span></div>
+          <div class="hm-item"><span class="hm-k mono">Rate ($/kW-mo)</span><span class="hm-v mono">${esc(h.kw_mo)}</span></div>
+          <div class="hm-item"><span class="hm-k mono">Window Oracle</span><span class="hm-v mono">${esc(h.window_oracle_kw_mo)}/kW-mo</span></div>
+          <div class="hm-item"><span class="hm-k mono">After $0.50 GMC</span><span class="hm-v mono">${esc(h.after_gmc)}</span></div>
+          <div class="hm-item"><span class="hm-k mono">Avg Cyc / End SoC</span><span class="hm-v mono">${esc(h.avg_cyc_d)} · ${esc(h.end_soc)}</span></div>
+          <div class="hm-item"><span class="hm-k mono">Inventory MTM</span><span class="hm-v mono">${esc(h.inv_mtm)}</span></div>
         </div>
       </div>
     `;
@@ -357,28 +538,42 @@ function renderCaiso() {
     $("#caiso-chart"),
     rows,
     [
-      { key: "cum_net_pnl_$", label: "Cum Net P&L", color: "#22c55e", width: 2.4 },
-      { key: "cum_after_gmc_$", label: "Cum After GMC", color: "#38bdf8", width: 2.0, dash: "5 4" },
+      { key: "cum_net_pnl_$", label: "Cum Net P&L", color: "var(--pos)", width: 2.3 },
+      { key: "cum_after_gmc_$", label: "Cum After GMC", color: "var(--accent)", width: 1.9, dash: "5 4" },
     ],
     (day) => openDrawerByDay("caiso", day)
   );
+
+  renderSocTrajectorySvg($("#caiso-soc-chart"), rows, (day) => openDrawerByDay("caiso", day));
 
   const tbody = $("#caiso-table tbody");
   tbody.innerHTML = [...rows].reverse().map((r) => {
     const st = String(r.status || "ACTIVE").toUpperCase();
     const stBadge = st === "UNSCORED" ? "badge-red" : (st === "NO_TRADE" ? "badge-amber" : "badge-green");
+    const spSoc = Math.max(0, Math.min(100, Number(r.sp15_end_soc) * 100));
+    const npSoc = Math.max(0, Math.min(100, Number(r.np15_end_soc) * 100));
     return `
       <tr data-day="${esc(r.op_day)}">
-        <td class="mono" style="font-weight:600">${esc(r.op_day)}</td>
+        <td class="mono" style="font-weight:700">${esc(r.op_day)}</td>
         <td><span class="badge ${stBadge}">${esc(st)}</span></td>
         <td class="num ${r["sp15_net_pnl_$"] >= 0 ? "pos" : "neg"}">${esc(fmtSignedUsd(r["sp15_net_pnl_$"], 2))}</td>
-        <td class="num">${Number(r.sp15_cyc).toFixed(2)}c · ${(Number(r.sp15_end_soc) * 100).toFixed(1)}%</td>
+        <td class="num">
+          <span class="soc-cell">
+            <span>${Number(r.sp15_cyc).toFixed(2)}c · ${spSoc.toFixed(1)}%</span>
+            <span class="soc-micro" title="SP15 End SoC ${spSoc.toFixed(1)}%"><span class="soc-micro-fill" style="width:${spSoc.toFixed(0)}%"></span></span>
+          </span>
+        </td>
         <td class="num ${r["np15_net_pnl_$"] >= 0 ? "pos" : "neg"}">${esc(fmtSignedUsd(r["np15_net_pnl_$"], 2))}</td>
-        <td class="num">${Number(r.np15_cyc).toFixed(2)}c · ${(Number(r.np15_end_soc) * 100).toFixed(1)}%</td>
-        <td class="num ${r["total_net_pnl_$"] >= 0 ? "pos" : "neg"}">${esc(fmtSignedUsd(r["total_net_pnl_$"], 2))}</td>
+        <td class="num">
+          <span class="soc-cell">
+            <span>${Number(r.np15_cyc).toFixed(2)}c · ${npSoc.toFixed(1)}%</span>
+            <span class="soc-micro" title="NP15 End SoC ${npSoc.toFixed(1)}%"><span class="soc-micro-fill" style="width:${npSoc.toFixed(0)}%"></span></span>
+          </span>
+        </td>
+        <td class="num ${r["total_net_pnl_$"] >= 0 ? "pos" : "neg"}" style="font-weight:700">${esc(fmtSignedUsd(r["total_net_pnl_$"], 2))}</td>
         <td class="num">${esc(fmtSignedUsd(r["cum_after_gmc_$"], 2))}</td>
         <td class="mono" style="color:var(--muted)" title="${esc(r.fmm_sha256)}">${esc(shortHash(r.fmm_sha256, 8))}</td>
-        <td><button class="inspect-btn" type="button">Inspect</button></td>
+        <td class="num"><button class="inspect-btn" type="button">Audit</button></td>
       </tr>
     `;
   }).join("");
@@ -403,31 +598,31 @@ function renderNyiso() {
   });
 
   $("#nyiso-kpis").innerHTML = `
-    <div class="kpi-card"><span class="meta-label">CUMULATIVE NET P&amp;L</span><div class="kpi-val mono ${cum > 0 ? "pos" : (cum < 0 ? "neg" : "flat")}">${esc(fmtSignedUsd(cum, 2))}</div></div>
-    <div class="kpi-card"><span class="meta-label">ACTIVE / NO_TRADE DAYS</span><div class="kpi-val mono">${activeDays} / ${settled.length - activeDays}</div></div>
-    <div class="kpi-card"><span class="meta-label">TOTAL CLEARED VOLUME</span><div class="kpi-val mono">${totMw.toFixed(1)} MW</div></div>
-    <div class="kpi-card"><span class="meta-label">CUM FRICTION / UPLIFT</span><div class="kpi-val mono">${esc(fmtUsd(totFric, 2))}</div></div>
+    <div class="kpi-card"><span class="filing-label mono">CUMULATIVE NET P&amp;L</span><div class="kpi-val ${cum > 0 ? "pos" : (cum < 0 ? "neg" : "flat")}">${esc(fmtSignedUsd(cum, 2))}</div></div>
+    <div class="kpi-card"><span class="filing-label mono">ACTIVE / NO_TRADE DAYS</span><div class="kpi-val">${activeDays} / ${settled.length - activeDays}</div></div>
+    <div class="kpi-card"><span class="filing-label mono">TOTAL CLEARED VOLUME</span><div class="kpi-val">${totMw.toFixed(1)} MW</div></div>
+    <div class="kpi-card"><span class="filing-label mono">CUM FRICTION / UPLIFT</span><div class="kpi-val">${esc(fmtUsd(totFric, 2))}</div></div>
   `;
 
   renderEquitySvg(
     $("#nyiso-chart"),
     chartRows,
-    [{ key: "cum_net_pnl", label: "Cum Net P&L", color: "#38bdf8", width: 2.2 }],
+    [{ key: "cum_net_pnl", label: "Cum Net P&L", color: "var(--accent)", width: 2.2 }],
     (day) => openDrawerByDay("nyiso", day)
   );
 
   const tbody = $("#nyiso-table tbody");
   tbody.innerHTML = [...settled].reverse().map((r) => `
     <tr data-day="${esc(r.op_day)}">
-      <td class="mono" style="font-weight:600">${esc(r.op_day)}</td>
+      <td class="mono" style="font-weight:700">${esc(r.op_day)}</td>
       <td class="num">${Number(r.cleared_mw).toFixed(1)}</td>
       <td class="num">${esc(fmtSignedUsd(r.gross_pnl, 2))}</td>
       <td class="num">${esc(fmtSignedUsd(r.cong_pnl, 2))}</td>
       <td class="num">${esc(fmtSignedUsd(r.loss_pnl, 2))}</td>
       <td class="num">${esc(fmtUsd(r.friction_cost, 2))}</td>
-      <td class="num ${r.net_pnl > 0 ? "pos" : (r.net_pnl < 0 ? "neg" : "flat")}">${esc(fmtSignedUsd(r.net_pnl, 2))}</td>
+      <td class="num ${r.net_pnl > 0 ? "pos" : (r.net_pnl < 0 ? "neg" : "flat")}" style="font-weight:700">${esc(fmtSignedUsd(r.net_pnl, 2))}</td>
       <td class="mono" style="color:var(--muted)" title="${esc(r.price_sha256)}">${esc(shortHash(r.price_sha256, 10))}</td>
-      <td><button class="inspect-btn" type="button">Inspect</button></td>
+      <td class="num"><button class="inspect-btn" type="button">Audit</button></td>
     </tr>
   `).join("");
   tbody.querySelectorAll("tr").forEach((tr) => {
@@ -448,7 +643,7 @@ function renderCommitsMatrix() {
       return `
         <div class="commit-row" data-book="${bookKey}" data-day="${esc(c.op_day)}">
           <div>
-            <div class="mono" style="font-weight:600">${esc(c.op_day)} <span style="color:var(--dim);font-weight:400">· ${esc(shortHash(c.commit_sha256, 10))}</span></div>
+            <div class="mono" style="font-weight:700">${esc(c.op_day)} <span style="color:var(--dim);font-weight:400">· ${esc(shortHash(c.commit_sha256, 10))}</span></div>
             <div class="mono ${m.late ? "neg" : ""}" style="font-size:11px;${m.late ? "" : "color:var(--muted)"}">${Number(c.tsas.length)}× TSA · ${esc(m.text)}</div>
           </div>
           <span class="badge ${badgeCls}">${badgeTxt}</span>
@@ -456,10 +651,12 @@ function renderCommitsMatrix() {
       `;
     }).join("");
     return `
-      <div class="card">
-        <div class="card-head">
-          <h3>${esc(book.iso)} Commitment Chain (${Number(book.committed_count)} days)</h3>
-          <span class="card-sub mono">Gate D-1 ${esc(book.gate_closure_local)}</span>
+      <div class="ledger-frame">
+        <div class="frame-head">
+          <div>
+            <h3>${esc(book.iso)} Commitment Chain (${Number(book.committed_count)} days)</h3>
+            <span class="frame-sub mono">Pre-gate cutoff: Day D-1 ${esc(book.gate_closure_local)} (${esc(book.market_tz)})</span>
+          </div>
         </div>
         <div class="commit-list">${items}</div>
       </div>
@@ -501,12 +698,35 @@ function openDrawerByDay(bookKey, opDay) {
   $("#drawer-kicker").textContent = `${book.iso} CRYPTOGRAPHIC DAY AUDIT`;
   $("#drawer-title").textContent = `${c.op_day} · ${c.revealed ? (c.is_no_trade ? "NO_TRADE Revealed" : "Settled & Revealed") : "Sealed Pre-Gate Commitment"}`;
 
+  const pcurves = (bookKey === "caiso" && c.revealed && c.reveal && c.reveal.policy_curves) ? c.reveal.policy_curves : null;
+  const policySectionHtml = pcurves ? `
+    <div class="drawer-section">
+      <div class="drawer-section-head">
+        <h4>2. Committed 24h Bellman Policy Curve (50% SoC Midpoint)</h4>
+        <div class="hub-toggle" id="policy-hub-toggle">
+          <button class="hub-toggle-btn active" data-hub="TH_SP15_GEN-APND" type="button">SP15</button>
+          <button class="hub-toggle-btn" data-hub="TH_NP15_GEN-APND" type="button">NP15</button>
+        </div>
+      </div>
+      <div class="legend mono" style="margin-bottom:8px;font-size:10.5px;">
+        <span class="leg-item"><i class="swatch sw-ink"></i>Cleared DAM</span>
+        <span class="leg-item"><i class="swatch sw-neg"></i>Discharge Ask</span>
+        <span class="leg-item"><i class="swatch sw-pos"></i>Charge Bid</span>
+      </div>
+      <div class="policy-chart-box" id="drawer-policy-chart"></div>
+      <div class="policy-meta-row mono" id="drawer-policy-meta"></div>
+    </div>
+  ` : "";
+
+  const secHashesNum = pcurves ? 3 : 2;
+  const secTsaNum = pcurves ? 4 : 3;
+
   const tsaRows = c.tsas.map((t) => {
     const tm = fmtMarginInfo(t.pre_gate_margin_sec);
     return `
       <div class="tsa-item">
         <div>
-          <div class="mono" style="font-weight:600">${esc(t.authority.toUpperCase())} <span class="badge ${tm.late ? "badge-red" : "badge-green"}">${esc(tm.text)}</span></div>
+          <div class="mono" style="font-weight:700">${esc(t.authority.toUpperCase())} <span class="badge ${tm.late ? "badge-red" : "badge-green"}">${esc(tm.text)}</span></div>
           <div class="mono" style="font-size:11px;color:var(--muted)">${esc(t.gen_time_utc || "—")} · ${Number(t.bytes)} B</div>
         </div>
         <a class="inspect-btn" href="${esc(safeGithubHttpsUrl(t.raw_url))}" target="_blank" rel="noopener">.tsr ↗</a>
@@ -525,8 +745,10 @@ function openDrawerByDay(bookKey, opDay) {
       <div class="webcrypto-log hidden" id="webcrypto-log"></div>
     </div>
 
+    ${policySectionHtml}
+
     <div class="drawer-section">
-      <h4>2. Pre-Gate Cryptographic Hashes</h4>
+      <h4>${secHashesNum}. Pre-Gate Cryptographic Hashes</h4>
       <div class="kv-list mono">
         <div class="kv-row"><span class="kv-k">Gate Closure (UTC)</span><span class="kv-v">${esc(c.gate_utc)}</span></div>
         <div class="kv-row"><span class="kv-k">Committed At (UTC)</span><span class="kv-v">${esc(c.committed_at_utc || "—")}</span></div>
@@ -545,14 +767,41 @@ function openDrawerByDay(bookKey, opDay) {
     </div>
 
     <div class="drawer-section">
-      <h4>3. Independent RFC 3161 TSA Proofs (${Number(c.tsas.length)} Authorities)</h4>
+      <h4>${secTsaNum}. Independent RFC 3161 TSA Proofs (${Number(c.tsas.length)} Authorities)</h4>
       ${tsaRows}
       <div class="cli-box" style="margin-top:10px;">
         <code class="mono">${esc(opensslCmd)}</code>
-        <button class="copy-btn" id="copy-openssl-btn" type="button">Copy</button>
+        <button class="copy-btn mono" id="copy-openssl-btn" type="button">Copy</button>
       </div>
     </div>
   `;
+
+  if (pcurves) {
+    const drawHubPolicy = (hubKey) => {
+      const hc = pcurves[hubKey] || Object.values(pcurves)[0];
+      renderPolicyCurveSvg($("#drawer-policy-chart"), hc);
+      const isSp = hubKey.includes("SP15");
+      const dayPnl = pnlRow ? Number(pnlRow[isSp ? "sp15_net_pnl_$" : "np15_net_pnl_$"]) : null;
+      const dayOra = pnlRow ? Number(pnlRow[isSp ? "sp15_day_oracle_$" : "np15_day_oracle_$"]) : null;
+      const dayCyc = pnlRow ? Number(pnlRow[isSp ? "sp15_cyc" : "np15_cyc"]) : null;
+      const daySoc = pnlRow ? Number(pnlRow[isSp ? "sp15_end_soc" : "np15_end_soc"]) * 100 : null;
+      const muVal = hc && hc.mu_cyc !== undefined ? `$${Number(hc.mu_cyc).toFixed(2)}/MWh` : "—";
+      $("#drawer-policy-meta").innerHTML = `
+        <div class="pm-cell"><span class="pm-k">Realized Net</span><span class="pm-v ${dayPnl !== null && dayPnl < 0 ? "neg" : "pos"}">${dayPnl !== null ? esc(fmtSignedUsd(dayPnl, 0)) : "—"}</span></div>
+        <div class="pm-cell"><span class="pm-k">Day Oracle</span><span class="pm-v">${dayOra !== null ? esc(fmtUsd(dayOra, 0)) : "—"}</span></div>
+        <div class="pm-cell"><span class="pm-k">Cycles / SoC</span><span class="pm-v">${dayCyc !== null ? `${dayCyc.toFixed(2)}c · ${daySoc.toFixed(1)}%` : "—"}</span></div>
+        <div class="pm-cell"><span class="pm-k">Cycle Shadow <span class="no-upper">μ</span></span><span class="pm-v">${esc(muVal)}</span></div>
+      `;
+    };
+    drawHubPolicy("TH_SP15_GEN-APND");
+    $("#policy-hub-toggle").querySelectorAll(".hub-toggle-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $("#policy-hub-toggle").querySelectorAll(".hub-toggle-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        drawHubPolicy(btn.dataset.hub);
+      });
+    });
+  }
 
   $("#run-webcrypto-btn").onclick = () =>
     runBrowserWebCryptoCheck(bookKey, idx, $("#webcrypto-log"), $("#run-webcrypto-btn"));
@@ -586,6 +835,7 @@ function bindTabs() {
 }
 
 async function init() {
+  initTheme();
   bindTabs();
   try {
     const resp = await fetch("./data/ledger.json", { cache: "no-store" });

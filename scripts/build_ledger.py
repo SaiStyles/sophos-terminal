@@ -20,6 +20,7 @@ import datetime as dt
 import hashlib
 import io
 import json
+import math
 import os
 import re
 import subprocess
@@ -219,6 +220,76 @@ def _parse_daily_pnl_csv(csv_path: Path) -> list[dict[str, object]]:
     return rows
 
 
+def _parse_caiso_policy_curves(
+    bids_path: Path,
+    tz_local: ZoneInfo,
+    rte: float = 0.86,
+    wear_per_mwh: float = 15.0,
+) -> dict[str, dict[str, object]] | None:
+    """Extract compact 24h pre-gate Bellman reservation curves from a revealed CAISO `bids.csv`.
+
+    Uses the exact live `offer_curve_from_marginal_value` midpoint (50% SoC) formulas:
+      - Charge bid threshold:    `eta * nu_mid`
+      - Discharge ask threshold: `nu_mid / eta + wear + mu_cyc`
+    where `eta = sqrt(rte)` and `nu_mono = running_min(nu_next)`.
+    Returns None for `NO_TRADE` or empty reveals.
+    """
+    raw_text = bids_path.read_text(encoding="utf-8").strip()
+    if not raw_text or raw_text.startswith("NO_TRADE"):
+        return None
+    eta = math.sqrt(max(1e-6, float(rte)))
+    by_hub: dict[str, list[tuple[dt.datetime, str, float, float, float, float]]] = {}
+    reader = csv.DictReader(io.StringIO(raw_text))
+    for row in reader:
+        loc = (row.get("location") or "").strip()
+        h_str = (row.get("hour_utc") or "").strip()
+        if not loc or not h_str:
+            continue
+        try:
+            h_utc = dt.datetime.fromisoformat(h_str.replace("Z", "+00:00"))
+            dam = float(row["dam_spp"])
+            mu_cyc = float(row["mu_cyc"])
+            nu_raw = [float(x) for x in row["nu_next"].split(";") if x.strip()]
+        except (KeyError, ValueError):
+            continue
+        if not nu_raw or not (math.isfinite(dam) and math.isfinite(mu_cyc)):
+            continue
+        # Enforce non-increasing monotonicity (matches np.minimum.accumulate in bess_sdp.py)
+        nu_mono: list[float] = []
+        cur_min = float("inf")
+        for v in nu_raw:
+            if not math.isfinite(v):
+                return None
+            if v < cur_min:
+                cur_min = v
+            nu_mono.append(cur_min)
+        m = len(nu_mono)
+        mid_pos = (m - 1) / 2.0
+        lo = int(math.floor(mid_pos))
+        hi = min(lo + 1, m - 1)
+        frac = mid_pos - lo
+        nu_mid = (1.0 - frac) * nu_mono[lo] + frac * nu_mono[hi]
+        chg_bid = eta * nu_mid
+        dis_ask = (nu_mid / eta) + float(wear_per_mwh) + mu_cyc
+        h_loc = h_utc.astimezone(tz_local)
+        lbl = h_loc.strftime("%H:%M")
+        by_hub.setdefault(loc, []).append((h_utc, lbl, dam, chg_bid, dis_ask, mu_cyc))
+
+    if not by_hub:
+        return None
+    out: dict[str, dict[str, object]] = {}
+    for loc, pts in sorted(by_hub.items()):
+        pts.sort(key=lambda t: t[0])
+        out[loc] = {
+            "hours": [p[1] for p in pts],
+            "dam": [round(p[2], 2) for p in pts],
+            "chg_bid": [round(p[3], 2) for p in pts],
+            "dis_ask": [round(p[4], 2) for p in pts],
+            "mu_cyc": round(max(p[5] for p in pts), 3),
+        }
+    return out
+
+
 def _compile_book(snapshot_dir: Path, iso_dir_name: str, head_sha: str) -> dict[str, object]:
     root = snapshot_dir / iso_dir_name
     prereg_path = root / "prereg.json"
@@ -317,6 +388,16 @@ def _compile_book(snapshot_dir: Path, iso_dir_name: str, head_sha: str) -> dict[
                     "salt_raw_url": _raw_url(head_sha, f"{iso_dir_name}/reveals/{op_day}/salt.txt"),
                     "bids_bytes": bids_p.stat().st_size,
                 }
+                if iso_dir_name == "caiso":
+                    rl = prereg.get("risk_limits") or {}
+                    pcurves = _parse_caiso_policy_curves(
+                        bids_p,
+                        tz_local=tz_local,
+                        rte=float(rl.get("rte", 0.86)),
+                        wear_per_mwh=float(rl.get("degradation_cost_per_mwh", 15.0)),
+                    )
+                    if pcurves:
+                        reveal_obj["policy_curves"] = pcurves
 
             commits.append(
                 {
