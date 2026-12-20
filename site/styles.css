@@ -862,6 +862,9 @@ a:hover { text-decoration: underline; }
 
 @media (max-width: 1100px) {
   .soc-micro { display: none; }
+  .data-table th, .data-table td { padding: 9px 7px; font-size: 12px; }
+  .data-table th:first-child, .data-table td:first-child { padding-left: 12px; }
+  .data-table th:last-child, .data-table td:last-child { padding-right: 12px; }
 }
 
 @media (max-width: 1020px) {
