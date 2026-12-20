@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="paper">
+<html lang="en" data-theme="pine">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,14 +10,20 @@
 </head>
 <body>
   <div class="shell">
-    <!-- MASTHEAD & INTEGRITY FILING HEADER -->
+    <!-- MASTHEAD & INTEGRITY HEADER -->
     <header class="masthead" id="integrity-header">
-      <div class="masthead-bar">
-        <div class="masthead-kicker mono">SOPHOS QUANTITATIVE POWER · INDEPENDENT PRE-COMMITTED AUDIT LEDGER</div>
+      <div class="masthead-top">
+        <div class="brand-group">
+          <h1 class="brand-title">Sophos Glass-Box</h1>
+          <a id="ci-badge-link" class="audit-stamp status-loading" href="#" target="_blank" rel="noopener">
+            <span class="stamp-dot" aria-hidden="true"></span>
+            <span id="verify-status-text" class="mono">LOADING LEDGER…</span>
+          </a>
+        </div>
         <div class="masthead-controls">
           <div class="theme-switch" role="group" aria-label="Color theme">
-            <button class="theme-btn active" data-theme-set="paper" type="button" aria-pressed="true">Paper</button>
-            <button class="theme-btn" data-theme-set="desk" type="button" aria-pressed="false">Desk</button>
+            <button class="theme-btn active" data-theme-set="pine" type="button" aria-pressed="true">Pine</button>
+            <button class="theme-btn" data-theme-set="geneva" type="button" aria-pressed="false">Limestone</button>
           </div>
           <a id="repo-link" class="hairline-btn" href="https://github.com/SaiStyles/Sophos-Live-Ledger" target="_blank" rel="noopener">
             Audit Repo ↗
@@ -25,40 +31,31 @@
         </div>
       </div>
 
-      <div class="masthead-main">
-        <div class="title-col">
-          <h1 class="brand-title">Sophos Glass-Box</h1>
-          <p class="brand-deck">
-            Live 91-day forward record for physical battery optimization and wholesale congestion spreads. Every daily bid policy is salted, chained to genesis <span class="mono">H0</span>, and timestamped by four independent RFC 3161 authorities before ISO gate closure.
-          </p>
-        </div>
-        <div class="stamp-col">
-          <a id="ci-badge-link" class="audit-stamp status-loading" href="#" target="_blank" rel="noopener">
-            <span class="stamp-dot" aria-hidden="true"></span>
-            <span id="verify-status-text" class="mono">LOADING LEDGER…</span>
-          </a>
-          <div class="stamp-caption mono" id="built-at">Compiling snapshot…</div>
-        </div>
+      <div class="masthead-subline">
+        <p class="brand-deck">
+          Live 91-day pre-committed audit ledger for US wholesale power &amp; physical battery optimization. Every daily bid policy is salted, chained to genesis <span class="mono">H0</span>, and timestamped by four independent RFC 3161 authorities before ISO gate closure.
+        </p>
+        <span class="stamp-caption mono" id="built-at">Compiling snapshot…</span>
       </div>
 
       <div class="filing-grid" id="meta-strip">
         <div class="filing-cell">
-          <span class="filing-label mono">01 · FORWARD WINDOW</span>
+          <span class="filing-label">Forward Window</span>
           <span class="filing-val mono" id="window-progress">—</span>
           <div class="progress-track"><div class="progress-fill" id="window-bar" style="width:0%"></div></div>
         </div>
         <div class="filing-cell">
-          <span class="filing-label mono">02 · PINNED LEDGER HEAD</span>
+          <span class="filing-label">Pinned Head</span>
           <span class="filing-val mono" id="head-sha">—</span>
           <span class="filing-sub mono" id="window-dates">2026-12-12 → 2027-03-12</span>
         </div>
         <div class="filing-cell">
-          <span class="filing-label mono">03 · CAISO GENESIS H0</span>
+          <span class="filing-label">CAISO Genesis H0</span>
           <button class="hash-copy mono" id="caiso-h0" type="button" title="Click to copy full CAISO H0">—</button>
           <span class="filing-sub mono" id="caiso-code-sha">—</span>
         </div>
         <div class="filing-cell">
-          <span class="filing-label mono">04 · NYISO GENESIS H0</span>
+          <span class="filing-label">NYISO Genesis H0</span>
           <button class="hash-copy mono" id="nyiso-h0" type="button" title="Click to copy full NYISO H0">—</button>
           <span class="filing-sub mono" id="nyiso-code-sha">—</span>
         </div>
@@ -67,7 +64,7 @@
       <div class="verify-strip">
         <div class="verify-copy">
           <span class="mono verify-tag">ZERO-TRUST AUDIT</span>
-          Compiled strictly from <span class="mono">git archive HEAD</span> after OpenSSL 3 root verification (<span class="mono">DigiCert · Sectigo · GitHub · Sigstore</span> + Bitcoin <span class="mono">.ots</span>). Click any settled day to verify hashes in-browser, or audit offline:
+          Compiled strictly from <span class="mono">git archive HEAD</span> after OpenSSL 3 root verification (<span class="mono">DigiCert · Sectigo · GitHub · Sigstore</span> + Bitcoin <span class="mono">.ots</span>). Click any day to verify hashes in-browser, or audit offline:
         </div>
         <div class="cli-box">
           <code id="cli-cmd" class="mono">git clone https://github.com/SaiStyles/Sophos-Live-Ledger.git && cd Sophos-Live-Ledger && python3 verify.py</code>
@@ -77,27 +74,24 @@
 
       <details class="addenda-accordion" id="addenda-panel">
         <summary>
-          <span class="mono summary-label">PINNED CODE COMMITS &amp; TSA-STAMPED OPERATIONAL ADDENDA (<span id="addenda-count">0</span>)</span>
+          <span class="mono summary-label">Pinned Code Commits &amp; TSA-Stamped Operational Addenda (<span id="addenda-count">0</span>)</span>
           <span class="summary-hint mono">Inspect trail +</span>
         </summary>
         <div class="addenda-grid" id="addenda-grid"></div>
       </details>
     </header>
 
-    <!-- BOOK NAVIGATION -->
+    <!-- CLEAN UNDERLINE BOOK NAVIGATION -->
     <nav class="book-tabs" role="tablist" aria-label="Active Live Books">
       <button class="tab-btn active" data-tab="caiso" role="tab" aria-selected="true" type="button">
-        <span class="tab-index mono">I.</span>
         <span>CAISO 4h Physical BESS</span>
         <span class="tab-pill mono" id="tab-caiso-pill">—</span>
       </button>
       <button class="tab-btn" data-tab="nyiso" role="tab" aria-selected="false" type="button">
-        <span class="tab-index mono">II.</span>
         <span>NYISO Hedged Virtuals</span>
         <span class="tab-pill mono" id="tab-nyiso-pill">—</span>
       </button>
       <button class="tab-btn" data-tab="commits" role="tab" aria-selected="false" type="button">
-        <span class="tab-index mono">III.</span>
         <span>Commitment Chain &amp; TSA Log</span>
         <span class="tab-pill mono" id="tab-commits-pill">—</span>
       </button>
@@ -130,8 +124,8 @@
             <span class="frame-sub">Gross-of-GMC cash flow and net after conservative $0.50/MWh GMC stress · click any point to audit</span>
           </div>
           <div class="legend mono">
-            <span class="leg-item"><i class="swatch sw-pos"></i>Cum Net P&amp;L</span>
-            <span class="leg-item"><i class="swatch sw-accent"></i>Cum After GMC</span>
+            <span class="leg-item"><i class="swatch sw-pos"></i>Gross Net P&amp;L</span>
+            <span class="leg-item"><i class="swatch sw-accent"></i>After-GMC Net</span>
           </div>
         </div>
         <div id="caiso-chart" class="chart-wrap"></div>

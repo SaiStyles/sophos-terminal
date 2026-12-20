@@ -3,7 +3,7 @@
 const $ = (sel) => document.querySelector(sel);
 const REPO_RAW_PREFIX = "https://raw.githubusercontent.com/SaiStyles/Sophos-Live-Ledger/";
 const ALLOWED_LINK_HOSTS = new Set(["github.com", "raw.githubusercontent.com"]);
-const THEME_STORAGE_KEY = "sophos_glassbox_theme";
+const THEME_STORAGE_KEY = "sophos_glassbox_theme_v2";
 let LEDGER = null;
 
 function fmtUsd(v, digits = 0) {
@@ -83,10 +83,10 @@ function parsePctNumber(rawStr) {
 }
 
 /* ============================================================================
- * Theme Switcher (Paper Archival Ledger default | Flat Trading Desk)
+ * Theme Switcher (Sovereign Pine & Brushed Brass default | Geneva Limestone)
  * ========================================================================== */
 function applyTheme(themeName) {
-  const clean = themeName === "desk" ? "desk" : "paper";
+  const clean = themeName === "geneva" ? "geneva" : "pine";
   document.documentElement.setAttribute("data-theme", clean);
   document.querySelectorAll(".theme-btn").forEach((btn) => {
     const active = btn.dataset.themeSet === clean;
@@ -97,8 +97,8 @@ function applyTheme(themeName) {
 }
 
 function initTheme() {
-  let saved = "paper";
-  try { saved = localStorage.getItem(THEME_STORAGE_KEY) || "paper"; } catch { saved = "paper"; }
+  let saved = "pine";
+  try { saved = localStorage.getItem(THEME_STORAGE_KEY) || "pine"; } catch { saved = "pine"; }
   applyTheme(saved);
   document.querySelectorAll(".theme-btn").forEach((btn) => {
     btn.addEventListener("click", () => applyTheme(btn.dataset.themeSet));
@@ -242,12 +242,21 @@ function renderEquitySvg(container, rows, seriesDefs, onPointClick) {
   const zeroY = yOf(0);
   const zeroLine = `<line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W - padR}" y2="${zeroY.toFixed(1)}" stroke="var(--chart-zero)" stroke-width="1.2" stroke-dasharray="4 3" />`;
 
-  // Subtle archival area fill under primary series
+  // Crisp vertical fade under primary equity curve (zero muddy haze)
+  const gradId = `eqGrad_${Math.random().toString(36).slice(2, 8)}`;
+  const defs = `
+    <defs>
+      <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--chart-area-top)" />
+        <stop offset="100%" stop-color="var(--chart-area-bot)" />
+      </linearGradient>
+    </defs>
+  `;
   let areaPath = "";
   if (rows.length >= 2 && seriesDefs.length > 0) {
     const primary = seriesDefs[0];
     const pts = rows.map((r, i) => `${xOf(i).toFixed(1)},${yOf(Number(r[primary.key] || 0)).toFixed(1)}`).join(" ");
-    areaPath = `<polygon points="${xOf(0).toFixed(1)},${zeroY.toFixed(1)} ${pts} ${xOf(rows.length - 1).toFixed(1)},${zeroY.toFixed(1)}" fill="var(--chart-area)" />`;
+    areaPath = `<polygon points="${xOf(0).toFixed(1)},${zeroY.toFixed(1)} ${pts} ${xOf(rows.length - 1).toFixed(1)},${zeroY.toFixed(1)}" fill="url(#${gradId})" />`;
   }
 
   const paths = seriesDefs.map((s) => {
@@ -271,7 +280,7 @@ function renderEquitySvg(container, rows, seriesDefs, onPointClick) {
     return `<text x="${xOf(i).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="var(--dim)" font-size="11" font-family="var(--mono)">${esc(r.op_day.slice(5))}</text>`;
   }).join("");
 
-  container.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">${gridLines.join("")}${areaPath}${zeroLine}${paths}${xLabels}</svg>`;
+  container.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">${defs}${gridLines.join("")}${areaPath}${zeroLine}${paths}${xLabels}</svg>`;
   container.querySelectorAll(".pt-dot").forEach((el) => {
     el.addEventListener("click", () => onPointClick(el.dataset.day));
   });
@@ -501,24 +510,26 @@ function renderCaiso() {
 
     return `
       <div class="hub-card">
-        <div class="hub-header">
+        <div class="hub-top-bar">
+          <span class="hub-code mono">${esc(h.hub)}</span>
+          <span class="hub-region">${isSp15 ? "SP15 · Southern California" : "NP15 · Northern California"}</span>
+        </div>
+        <div class="hub-hero">
           <div>
-            <div class="hub-code mono">${esc(h.hub)}</div>
-            <div class="hub-sub">${isSp15 ? "Southern California · Solar Duck-Curve Hub" : "Northern California · Hydro & Thermal Hub"}</div>
-          </div>
-          <div class="hub-capture-block">
             <div class="hub-capture ${isNeg ? "neg" : "pos"}">${esc(mtmHeadline)}</div>
-            <div class="hub-capture-raw mono">MTM-Adj Oracle · ${esc(rawParen)}</div>
+            <div class="hub-capture-label">MTM-Adj Oracle Capture</div>
           </div>
+          <div class="hub-capture-raw mono">${esc(rawParen)}</div>
         </div>
         <div class="gauge-wrap">
           <div class="gauge-track" title="MTM-Adj Capture vs. ${benchPct}% 2-year holdout reference">
             <div class="gauge-fill ${isNeg ? "neg-fill" : ""}" style="width:${fillWidth.toFixed(1)}%"></div>
+            <div class="gauge-segments" aria-hidden="true"></div>
             <div class="gauge-bench" style="left:${benchPct}%" title="2-yr holdout benchmark: ${benchPct}%"></div>
           </div>
           <div class="gauge-labels mono">
             <span>0%</span>
-            <span>Holdout ref: ${benchPct}%</span>
+            <span class="gauge-bench-lbl">Holdout ${benchPct}%</span>
             <span>100% Oracle</span>
           </div>
         </div>
@@ -528,7 +539,7 @@ function renderCaiso() {
           <div class="hm-item"><span class="hm-k mono">Window Oracle</span><span class="hm-v mono">${esc(h.window_oracle_kw_mo)}/kW-mo</span></div>
           <div class="hm-item"><span class="hm-k mono">After $0.50 GMC</span><span class="hm-v mono">${esc(h.after_gmc)}</span></div>
           <div class="hm-item"><span class="hm-k mono">Avg Cyc / End SoC</span><span class="hm-v mono">${esc(h.avg_cyc_d)} · ${esc(h.end_soc)}</span></div>
-          <div class="hm-item"><span class="hm-k mono">Inventory MTM</span><span class="hm-v mono">${esc(h.inv_mtm)}</span></div>
+          <div class="hm-item"><span class="hm-k mono">Inventory MTM</span><span class="hm-v mono ${String(h.inv_mtm || "").includes("+") ? "pos" : (String(h.inv_mtm || "").startsWith("-") ? "neg" : "")}">${esc(h.inv_mtm)}</span></div>
         </div>
       </div>
     `;
