@@ -8,51 +8,51 @@
 
 :root,
 html[data-theme="pine"] {
-  /* Crisp deep mineral pine — deeper base & higher text contrast to eliminate fog */
-  --bg: #0c1310;
-  --surface: #131e1a;
-  --surface-alt: #1a2823;
-  --surface-hover: #1e2f29;
-  --border: #2c4038;
-  --border-subtle: #20312b;
-  --border-strong: #415c51;
+  /* Rich breathable Sovereign Pine — lifted off near-black while staying crisp & zero-fog */
+  --bg: #13201b;
+  --surface: #1a2b24;
+  --surface-alt: #22362e;
+  --surface-hover: #273e35;
+  --border: #365146;
+  --border-subtle: #2a4138;
+  --border-strong: #4d7062;
 
-  --ink: #f6f4ee;
-  --muted: #c5d1ca;
-  --dim: #9eb0a6;
+  --ink: #f7f5ef;
+  --muted: #cedbd4;
+  --dim: #a9bdb2;
 
   /* Celadon-verdigris (positive / verified / primary curve) */
-  --pos: #7ae0b6;
-  --pos-bg: rgba(122, 224, 182, 0.12);
-  --pos-bd: rgba(122, 224, 182, 0.36);
+  --pos: #7ae8bc;
+  --pos-bg: rgba(122, 232, 188, 0.14);
+  --pos-bd: rgba(122, 232, 188, 0.40);
 
   /* Pale brushed brass (cryptographic seals, H0 hashes, active tabs, benchmark) */
-  --accent: #e4cd96;
-  --accent-bg: rgba(228, 205, 150, 0.12);
-  --accent-bd: rgba(228, 205, 150, 0.38);
+  --accent: #ead39b;
+  --accent-bg: rgba(234, 211, 155, 0.14);
+  --accent-bd: rgba(234, 211, 155, 0.42);
 
   /* Burnished amber-ochre (warnings / sealed) */
-  --warn: #ebb062;
-  --warn-bg: rgba(235, 176, 98, 0.12);
-  --warn-bd: rgba(235, 176, 98, 0.38);
+  --warn: #f0b567;
+  --warn-bg: rgba(240, 181, 103, 0.14);
+  --warn-bd: rgba(240, 181, 103, 0.42);
 
   /* Oxidized clay terracotta (losses / violations) */
-  --neg: #f08c7a;
-  --neg-bg: rgba(240, 140, 122, 0.13);
-  --neg-bd: rgba(240, 140, 122, 0.40);
+  --neg: #f2917e;
+  --neg-bg: rgba(242, 145, 126, 0.15);
+  --neg-bd: rgba(242, 145, 126, 0.44);
 
-  --chart-grid: rgba(44, 64, 56, 0.65);
-  --chart-zero: rgba(166, 183, 174, 0.42);
-  --chart-area-top: rgba(110, 208, 168, 0.16);
-  --chart-area-bot: rgba(110, 208, 168, 0.0);
-  --chart-deadband: rgba(166, 183, 174, 0.09);
-  --gauge-track: #1b2a24;
-  --gauge-tick: rgba(12, 19, 16, 0.55);
-  --btn-primary-bg: #d8bf86;
-  --btn-primary-ink: #0c1310;
-  --backdrop: rgba(4, 8, 6, 0.72);
-  --shadow-drawer: -16px 0 44px rgba(0, 0, 0, 0.58);
-  --inset-top: inset 0 1px 0 rgba(242, 239, 231, 0.045);
+  --chart-grid: rgba(65, 96, 84, 0.55);
+  --chart-zero: rgba(206, 219, 212, 0.46);
+  --chart-area-top: rgba(122, 232, 188, 0.17);
+  --chart-area-bot: rgba(122, 232, 188, 0.0);
+  --chart-deadband: rgba(206, 219, 212, 0.10);
+  --gauge-track: #253b32;
+  --gauge-tick: rgba(19, 32, 27, 0.55);
+  --btn-primary-bg: #ead39b;
+  --btn-primary-ink: #101b16;
+  --backdrop: rgba(8, 15, 12, 0.66);
+  --shadow-drawer: -16px 0 44px rgba(5, 11, 8, 0.52);
+  --inset-top: inset 0 1px 0 rgba(247, 245, 239, 0.06);
 
   --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
   --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif;
