@@ -1034,16 +1034,16 @@ function renderCaisoHubCards(caiso) {
 function renderPolicyMetricsStrip(container, pnlRow, curveData, hubKey, compact = false) {
   const isSp = hubKey.includes("SP15");
   const dayPnl = pnlRow ? Number(pnlRow[isSp ? "sp15_net_pnl_$" : "np15_net_pnl_$"]) : null;
+  const dayAfter = pnlRow ? Number(pnlRow[isSp ? "sp15_after_gmc_$" : "np15_after_gmc_$"]) : null;
   const dayOra = pnlRow ? Number(pnlRow[isSp ? "sp15_day_oracle_$" : "np15_day_oracle_$"]) : null;
   const dayCyc = pnlRow ? Number(pnlRow[isSp ? "sp15_cyc" : "np15_cyc"]) : null;
   const daySoc = pnlRow ? Number(pnlRow[isSp ? "sp15_end_soc" : "np15_end_soc"]) * 100 : null;
-  const capPct = (dayPnl !== null && dayOra !== null && dayOra > 1) ? (dayPnl / dayOra) * 100 : null;
   const muVal = curveData && curveData.mu_cyc !== undefined ? `$${Number(curveData.mu_cyc).toFixed(2)}/MWh` : "—";
 
   container.innerHTML = `
     <div class="sm-cell"><span class="sm-k">Realized Pre-GMC</span><span class="sm-v mono ${dayPnl !== null ? pnlClass(dayPnl) : ""}">${dayPnl !== null ? esc(fmtSignedUsd(dayPnl, 0)) : "—"}</span></div>
+    <div class="sm-cell"><span class="sm-k">After $0.50 GMC</span><span class="sm-v mono ${dayAfter !== null ? pnlClass(dayAfter) : ""}">${dayAfter !== null ? esc(fmtSignedUsd(dayAfter, 0)) : "—"}</span></div>
     <div class="sm-cell"><span class="sm-k">Day Oracle</span><span class="sm-v mono">${dayOra !== null ? esc(fmtUsd(dayOra, 0)) : "—"}</span></div>
-    <div class="sm-cell"><span class="sm-k">Day Capture</span><span class="sm-v mono ${capPct !== null ? (capPct >= 0 ? "pos" : "neg") : ""}">${capPct !== null ? `${capPct.toFixed(1)}%` : "—"}</span></div>
     <div class="sm-cell"><span class="sm-k">Cycles · End SoC</span><span class="sm-v mono">${dayCyc !== null ? `${dayCyc.toFixed(2)}c · ${daySoc.toFixed(0)}%` : "—"}</span></div>
     <div class="sm-cell" title="Lagrangian daily cycle-cap shadow price enforcing the 1.5 cycles/day physical warranty ceiling"><span class="sm-k">Cycle Shadow μ ⓘ</span><span class="sm-v mono">${esc(muVal)}</span></div>
   `;
@@ -1091,9 +1091,7 @@ function renderCaisoTable(caiso, rows) {
 
   const enriched = rows.map((r) => {
     const dayOra = Number(r["sp15_day_oracle_$"] || 0) + Number(r["np15_day_oracle_$"] || 0);
-    const dayPre = Number(r["total_net_pnl_$"] || 0);
-    const dayCap = dayOra > 1 ? (dayPre / dayOra) * 100 : null;
-    return { ...r, day_capture_pct: dayCap };
+    return { ...r, "day_oracle_$": dayOra };
   });
 
   const { key, dir } = CAISO_SORT;
@@ -1120,8 +1118,7 @@ function renderCaisoTable(caiso, rows) {
     const spSoc = Math.max(0, Math.min(100, Number(r.sp15_end_soc) * 100));
     const npSoc = Math.max(0, Math.min(100, Number(r.np15_end_soc) * 100));
     const isSel = ACTIVE_DRAWER && ACTIVE_DRAWER.bookKey === "caiso" && ACTIVE_DRAWER.opDay === r.op_day;
-    const capTxt = r.day_capture_pct !== null ? `${r.day_capture_pct.toFixed(0)}%` : "—";
-    const capCls = r.day_capture_pct !== null ? (r.day_capture_pct >= 0 ? "pos" : "neg") : "flat";
+    const oraTxt = fmtUsd(r["day_oracle_$"], 0);
 
     return `
       <tr data-day="${esc(r.op_day)}" tabindex="0" class="${isSel ? "row-selected" : ""}">
@@ -1144,7 +1141,7 @@ function renderCaisoTable(caiso, rows) {
         </td>
         <td class="num ${pnlClass(r["total_after_gmc_$"])}" style="font-weight:600" title="Pre-GMC ${esc(fmtSignedUsd(r["total_net_pnl_$"], 2))} · After GMC ${esc(fmtSignedUsd(r["total_after_gmc_$"], 2))}">${esc(fmtSignedUsd(r["total_after_gmc_$"], 0))}</td>
         <td class="num" title="${esc(fmtSignedUsd(r["cum_after_gmc_$"], 2))}">${esc(fmtSignedUsd(r["cum_after_gmc_$"], 0))}</td>
-        <td class="num ${capCls}">${capTxt}</td>
+        <td class="num flat" title="SP15 ${esc(fmtUsd(r["sp15_day_oracle_$"], 0))} + NP15 ${esc(fmtUsd(r["np15_day_oracle_$"], 0))}">${esc(oraTxt)}</td>
         <td class="num col-arrow"><span class="row-arrow" aria-hidden="true">→</span></td>
       </tr>
     `;
@@ -1165,9 +1162,7 @@ function renderCaisoTable(caiso, rows) {
     const avgNpCyc = rows.reduce((a, r) => a + Number(r.np15_cyc || 0), 0) / rows.length;
     const last = rows[rows.length - 1];
     const sumAfter = Number(last["cum_after_gmc_$"] || 0);
-    const sumPre = Number(last["cum_net_pnl_$"] || 0);
     const sumOra = rows.reduce((a, r) => a + Number(r["sp15_day_oracle_$"] || 0) + Number(r["np15_day_oracle_$"] || 0), 0);
-    const avgCap = sumOra > 1 ? (sumPre / sumOra) * 100 : null;
 
     $("#caiso-table-foot").innerHTML = `
       <tr>
@@ -1178,7 +1173,7 @@ function renderCaisoTable(caiso, rows) {
         <td class="num mono" style="color:var(--muted)">${avgNpCyc.toFixed(2)}c avg</td>
         <td class="num ${pnlClass(sumAfter)}">${esc(fmtSignedUsd(sumAfter, 0))}</td>
         <td class="num">${esc(fmtSignedUsd(sumAfter, 0))}</td>
-        <td class="num ${avgCap !== null && avgCap >= 0 ? "pos" : "flat"}">${avgCap !== null ? `${avgCap.toFixed(1)}%` : "—"}</td>
+        <td class="num flat">${esc(fmtUsd(sumOra, 0))}</td>
         <td></td>
       </tr>
     `;
